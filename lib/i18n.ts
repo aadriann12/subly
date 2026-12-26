@@ -1,0 +1,91 @@
+export const labels = {
+  home: "Resumen|Overview",
+  subs: "Suscripciones|Subscriptions",
+  calendar: "Calendario|Calendar",
+  stats: "Estadísticas|Analytics",
+  saving: "Ahorro|Savings",
+  groups: "Grupos|Groups",
+  budget: "Presupuesto|Budget",
+  methods: "Métodos de pago|Payment methods",
+  files: "Importar y exportar|Import and export",
+  settings: "Configuración|Settings",
+  alerts: "Notificaciones|Notifications",
+  admin: "Administración|Administration",
+  daily: "Diaria|Daily",
+  weekly: "Semanal|Weekly",
+  fortnight: "Cada dos semanas|Fortnightly",
+  monthly: "Mensual|Monthly",
+  bimonthly: "Bimestral|Every two months",
+  quarter: "Trimestral|Quarterly",
+  half: "Semestral|Half-yearly",
+  year: "Anual|Annual",
+  years: "Cada N años|Every N years",
+  custom: "Cada N días|Every N days",
+  once: "Pago único|One-off",
+  prepaid: "Prepago|Prepaid",
+  active: "Activa|Active",
+  paused: "Pausada|Paused",
+  cancelled: "Cancelada|Cancelled",
+  ending: "Pendiente de cancelación|Ending",
+  trial: "Prueba gratuita|Trial",
+  expired: "Vencimiento|Expiry",
+  pending: "Pendiente de pago|Pending",
+  unknown: "Sin indicar|Unknown",
+  low: "Bajo|Low",
+  medium: "Medio|Medium",
+  high: "Alto|High",
+  paid: "Confirmado|Confirmed",
+  refund: "Reembolso|Refund",
+  discount: "Descuento|Discount",
+  failed: "Fallido|Failed",
+  forecast: "Previsto|Forecast",
+  deadline: "Límite de cancelación|Cancellation deadline",
+  trend: "Evolución del gasto|Spending trend",
+  categories: "Por categoría|By category",
+  upcoming: "Próximos cobros|Upcoming charges",
+  expensive: "Mayor coste mensual|Highest monthly cost",
+  light: "Claro|Light",
+  dark: "Oscuro|Dark",
+  system: "Automático|System",
+  duplicate:
+    "Nombre repetido. Comprueba si pagas dos veces antes de cancelar una cuenta.|Same name. Check for double billing before cancelling.",
+  similar:
+    "Misma categoría. Compara las funciones antes de prescindir de un servicio.|Same category. Compare features before dropping one.",
+  lowUse:
+    "Has indicado poco uso. Valora cancelar.|You reported low usage. Consider cancelling.",
+  large:
+    "Al menos el 20 % del presupuesto. Revisa si puedes prescindir de este gasto.|At least 20% of budget. Review whether you can cancel.",
+  trialEnd:
+    "Prueba a punto de terminar o vencida. Comprueba la renovación.|Trial due or ended. Check renewal.",
+  increase:
+    "Subida registrada. Consulta si puedes recuperar el precio anterior.|Recorded increase. Ask for the previous rate.",
+  review:
+    "Más de seis meses sin indicar uso. Comprueba si aún lo necesitas.|Over six months with no declared usage. Check whether you still need it.",
+  annualOffer:
+    "Tu oferta anual es inferior. Verifica condiciones antes de cambiar.|Your annual quote is lower. Check terms before switching.",
+  shareOffer:
+    "Has indicado que se permite compartir. Valora dividir entre dos.|You indicated sharing is allowed. Consider splitting in two.",
+  price: "Precio|Price",
+  state: "Estado|Status",
+  plan: "Plan",
+  period: "Frecuencia|Frequency",
+  currency: "Moneda|Currency",
+  archived: "Archivada|Archived",
+  next: "Próximo cobro|Next charge",
+  month: "Mes|Month",
+  week: "Semana|Week",
+  agenda: "Agenda",
+  annual: "Año|Year",
+  cards: "Tarjetas|Cards",
+  compact: "Compacta|Compact",
+  table: "Tabla|Table",
+  accept: "Aceptar|Accept",
+  dismiss: "Descartar|Dismiss",
+  later: "Posponer 30 días|Snooze 30 days",
+};
+export function translate(lang: string) {
+  return (v: string) => {
+    const a = ((labels as Record<string, string>)[v] || v).split("|");
+    return lang === "en" ? a[1] || a[0] : a[0];
+  };
+}
