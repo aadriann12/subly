@@ -11,7 +11,8 @@
     "types": "tsc --noEmit",
     "e2e": "playwright test",
     "integration": "vitest run tests/db.test.ts",
-    "postgres": "sh tests/postgres.sh"
+    "postgres": "sh tests/postgres.sh",
+    "rules": "tsc -p backend/tsconfig.json && echo \"{\\\"type\\\":\\\"commonjs\\\"}\" >backend/var/rules/package.json"
   },
   "type": "module",
   "dependencies": {
