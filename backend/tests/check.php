@@ -112,6 +112,16 @@ try {
     check($e->getCode() === '42501', 'no direct ledger grant');
 }
 
+function requestApiObject(string $token): object
+{
+    global $kernel;
+    $request = Request::create('/data', 'GET', [], [], [], [
+        'HTTP_AUTHORIZATION'=>'Bearer '.$token, 'HTTP_ACCEPT'=>'application/json',
+    ]);
+    $response = $kernel->handle($request, catch:false);
+    return json_decode($response->getContent(), false, 64, JSON_THROW_ON_ERROR);
+}
+
 function account(): array
 {
     global $root,$requestTokens;
@@ -153,6 +163,10 @@ try {
     writeOp($a, 0, 'delete', ['ids' => [$id]], 409);
     writeOp($b, 0, 'delete', ['ids' => [$id]]);
     $book = readBook($a);
+    if ($out = getenv('SC_TEST_OUTPUT')) {
+        file_put_contents($out.'/ledger.json', json_encode(requestApiObject($a), JSON_THROW_ON_ERROR));
+        file_put_contents($out.'/other.json', json_encode(requestApiObject($b), JSON_THROW_ON_ERROR));
+    }
     check($book['subscriptions'][0]['price'] === '120' && $book['revision'] === 1 && !readBook($b)['subscriptions'], 'reload, isolation, stale revision');
     $payment = ['id' => uuid(),'sub' => $id,'kind' => 'paid','date' => $day,'due' => $day,'currency' => 'EUR','amount' => '120','rates' => ['EUR' => '1'],'method' => '','category' => '','provider' => ''];
     writeOp($a, 1, 'payment', ['item' => $payment]);
@@ -200,6 +214,9 @@ try {
     writeOp($a, 9, 'budget', ['item' => ['id' => uuid(),'category' => 'Books','amount' => '10','date' => $day]]);
     writeOp($a, 10, 'method', ['item' => ['id' => uuid(),'type' => 'local','name' => 'Example','bank' => '','color' => '#012345','last' => '','expiry' => '']]);
     $updated = readBook($a);
+    if ($out) {
+        file_put_contents($out.'/updated.json', json_encode(requestApiObject($a), JSON_THROW_ON_ERROR));
+    }
     check(count($updated['budgets']) === 2 && count($updated['payment_methods']) === 1 && count($updated['savings_recommendations']) === 1,'settings, budget history, payment methods and savings');
     $duration = [];
     for ($i = 0;$i < 6;++$i) {

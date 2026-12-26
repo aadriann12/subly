@@ -1,6 +1,7 @@
 // A successful probe proves that Vercel routed a server-side request to the
 // private Symfony service and that the API refused an anonymous session.
 export async function GET() {
+  const start = performance.now();
   let ok = false;
   const base = process.env.SUBLY_API_URL;
   if (base) {
@@ -20,7 +21,10 @@ export async function GET() {
     { ok },
     {
       status: ok ? 200 : 503,
-      headers: { "Cache-Control": "no-store" },
+      headers: {
+        "Cache-Control": "no-store",
+        "Server-Timing": "api;dur=" + (performance.now() - start).toFixed(1),
+      },
     },
   );
 }

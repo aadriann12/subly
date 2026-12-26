@@ -15,6 +15,8 @@ trap 'pg_ctl -D "$work/db" stop' EXIT
 psql -X -v ON_ERROR_STOP=1 -f tests/bootstrap.sql -f backend/tests/auth.sql -f sql/001.sql -f sql/002.sql -f sql/004.sql -f tests/rls.sql -f sql/005.sql
 npm run integration
 npm run rules
+export SC_TEST_OUTPUT="$work"
 php backend/tests/check.php
 php backend/bin/console api:openapi:export > "$work/openapi.json"
+node_modules/.bin/vitest run tests/contract.test.ts
 echo "Local OpenAPI schema: $work/openapi.json"
