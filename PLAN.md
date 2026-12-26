@@ -14,11 +14,26 @@
 - **P0** bloquea publicar con datos reales. **P1** completa prestaciones solicitadas. **P2** cubre mejora, escala o preparación comercial posterior.
 - Las casillas se cierran con evidencia. La ausencia de una credencial externa no justifica dar por probado el flujo.
 
+## Symfony y API Platform · Preview del 26 de diciembre de 2026
+
+El backend de esta rama se ejecuta en Symfony 7.4 y API Platform con FrankenPHP. La [Preview protegida](https://subly-g5rau94m9-adrian-7585.vercel.app/preview) corresponde al [commit 5499df0](https://github.com/aadriann12/subly/commit/5499df08eddb225cbc5845b8211b9863725bd05d). Se conserva la [producción anterior](https://subly-es.vercel.app/). No se ha aplicado SQL remoto. El resto de la matriz recoge también el estado histórico del producto. Para activar y revertir esta rama consulta la [guía del backend](docs/symfony.md).
+
+| Prioridad | Evidencia actual | Pendiente |
+| --- | --- | --- |
+| P0-A, 22, 24 y 25 | Verificación de token y sesión en servidor, rechazo de otros proveedores, SSR y PKCE. SQL 005 y RLS comprobados con dos identidades sintéticas. La administración consulta recuentos sin exponer el libro de otro usuario | Falta la configuración de Supabase y Google. En Vercel solo estaba APP_URL de producción. No hay prueba real de consentimiento, refresco, revocación ni cookies alojadas |
+| P0-B y P0-C, 16–20 y 26 | La suite del kernel prueba revisión, reembolsos, copia, adjuntos, métodos, decisiones y presupuestos. Dos pruebas de contrato consumen el JSON producido por la API y su OpenAPI. Tras una nueva lectura, 120 EUR anuales dan 10 EUR al mes y un cargo de 120 | Storage se sustituyó en pruebas. Verificar bucket real, imágenes, análisis de PDF, eliminación de cuenta y copia de objetos. Sigue pendiente BCE en vivo |
+| P0-D y P1-E | Invitación de un uso, autorización, reparto de 501 céntimos y deduplicación del aviso en dos ejecuciones locales | Probar Resend y VAPID con destinos autorizados. Verificar consumo y reintentos a escala |
+| P0-E y P2-A | Vercel Hobby compiló los servicios Next y Container. Cuatro lecturas de /api/health devolvieron 200. Server-Timing entre Next y la API para /session sin credenciales registró 1074,8 ms con arranque de FrankenPHP confirmado en logs, después 102,1, 51,0 y 40,1 ms | No equivale al tiempo de una cuenta autenticada. Medir sesiones y escrituras reales tras configurar staging |
+
+Se usaron Node 24, PHP 8.4 y PostgreSQL 17 locales. Pasaron npm run lint, npm run types, npm test (44), npm run build y sh backend/tests/run.sh (RLS, 2 integraciones, kernel con Auth y Storage simulados, 2 contratos). La instancia se enlazó solo a loopback con SCRAM porque este entorno no admite sockets Unix. Seis lecturas consecutivas de GET /data con Auth simulado y PostgreSQL local midieron 27, 33, 46, 27, 26 y 64 ms. Las pruebas del contenedor alojado no acceden a una base.
+
+En Chromium se verificaron portada, modo de prueba, móvil a 320 y 390 px, escritorio a 1440 px, PWA, desconexión y error de Google sin configuración. En una pasada el caso de escritorio agotó los 18 segundos. Se repitió la suite completa con CHROMIUM_PATH y `npm run e2e -- --timeout=60000`. Pasaron las 11 pruebas, incluida la entrada desde «Continuar con Google». Se revisaron las capturas locales. En la Preview protegida se verificaron portada y /preview (200), /api/data (401), /api/cron (403) y la vuelta a la portada con aviso de Google. No se promovió.
+
 ## Punto exacto de continuación
 
 1. Ejecutar los comandos de README.md desde Subly. Abrir /preview y comprobar que el alta de un servicio anual de 120 EUR muestra 10 EUR mensuales y un único cargo de 120 en el mes de vencimiento.
-2. Continuar con P0-A y P0-B. Levantar un proyecto Supabase de pruebas autorizado, aplicar 001 a 004 en orden y validar el ciclo de dos cuentas Google de prueba. En ausencia de esas credenciales continuar P0-C con la versión histórica del calendario y P1-D con el progreso de metas.
-3. Los siguientes cambios de esquema empiezan en sql/005.sql. Mantener compatibilidad con el JSON de copias existente y no sobrescribir migraciones ya aplicadas.
+2. Continuar con P0-A y P0-B. Identificar el proyecto Supabase de pruebas autorizado, comprobar 001–004 antes de aplicar solo lo que falte, revisar 005 y validar el ciclo de dos cuentas Google de prueba. En ausencia de esas credenciales continuar P0-C con la versión histórica del calendario y P1-D con el progreso de metas.
+3. Los siguientes cambios de esquema empiezan en sql/006.sql. Mantener compatibilidad con el JSON de copias existente y no sobrescribir migraciones ya aplicadas.
 4. Anotar en la sección de validación el entorno, el resultado y cualquier diferencia respecto a las pruebas locales. No desplegar en producción sin autorización separada.
 
 ## Matriz de los 32 requisitos
