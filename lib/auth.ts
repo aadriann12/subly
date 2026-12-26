@@ -1,6 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-export const origin = process.env.APP_URL || "http://localhost:3000";
+export const origin =
+  process.env.APP_URL ||
+  (process.env.VERCEL_URL
+    ? "https://" + process.env.VERCEL_URL
+    : "http://localhost:3000");
 export const configured = !!(
   process.env.SUPABASE_URL &&
   process.env.SUPABASE_PUBLISHABLE_KEY &&

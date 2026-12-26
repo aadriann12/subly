@@ -375,3 +375,12 @@ test("scenario preview, rates, selective save and recommendation conflicts", asy
   await row.scrollIntoViewIfNeeded();
   await page.screenshot({ path: "test-results/scenario320.png" });
 });
+
+test("Google only, missing configuration returns to the same origin",async ({page,request})=>{
+  await page.goto("/");
+  await page.getByRole("link",{name:"Continuar con Google"}).click();
+  await expect(page.getByRole("alert")).toContainText("Google no está disponible");
+  expect(new URL(page.url()).origin).toBe("http://127.0.0.1:3198");
+  const callback=await request.get("/auth/callback?next=https://invalid.example",{maxRedirects:0});
+  expect(callback.headers().location).toBe("http://127.0.0.1:3198/?error=google");
+});

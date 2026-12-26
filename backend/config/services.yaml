@@ -9,3 +9,6 @@ services:
   App\Service\Rules:
     arguments:
       $project: '%kernel.project_dir%'
+  App\ApiResource\Contract:
+    decorates: api_platform.openapi.factory
+    arguments: ['@.inner']

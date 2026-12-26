@@ -12,6 +12,13 @@ export default defineConfig({
     headless: true,
   },
   webServer: {
+    env: {
+      APP_URL: "http://127.0.0.1:3198",
+      SUPABASE_URL: "",
+      SUPABASE_PUBLISHABLE_KEY: "",
+      SUBLY_API_URL: "",
+      CRON_SECRET: "",
+    },
     command: "npm run start -- -p 3198 -H 127.0.0.1",
     url: "http://127.0.0.1:3198",
   },

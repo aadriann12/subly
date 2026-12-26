@@ -5,7 +5,14 @@ import { group } from "./legacy-groups";
 import { sub, initial, empty, recordPayment } from "../lib/model";
 test("private ledger and group invitation, revoke and cascade", async () => {
   const host = process.env.SC_TEST_SOCKET;
-  if (!host?.startsWith("/") && !(host === "127.0.0.1" && process.env.SC_LOCAL_DB === "1" && process.env.PGPORT === "55489"))
+  if (
+    !host?.startsWith("/") &&
+    !(
+      host === "127.0.0.1" &&
+      process.env.SC_LOCAL_DB === "1" &&
+      process.env.PGPORT === "55489"
+    )
+  )
     throw Error("Use an isolated PostgreSQL test socket");
   const client = new Client({
     host,
@@ -97,7 +104,14 @@ test("private ledger and group invitation, revoke and cascade", async () => {
 
 test("restore preserves attachments, rolls back failures and serializes uploads and stale writes", async () => {
   const host = process.env.SC_TEST_SOCKET;
-  if (!host?.startsWith("/") && !(host === "127.0.0.1" && process.env.SC_LOCAL_DB === "1" && process.env.PGPORT === "55489"))
+  if (
+    !host?.startsWith("/") &&
+    !(
+      host === "127.0.0.1" &&
+      process.env.SC_LOCAL_DB === "1" &&
+      process.env.PGPORT === "55489"
+    )
+  )
     throw Error("Use an isolated PostgreSQL test socket");
   async function connect() {
     const c = new Client({
