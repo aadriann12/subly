@@ -1,0 +1,15 @@
+**
+!backend/
+!backend/src/**
+!backend/config/**
+!backend/public/index.php
+!backend/bin/console
+!backend/composer.json
+!backend/composer.lock
+!backend/rules.ts
+!backend/tsconfig.json
+!backend/Caddyfile
+!lib/
+!lib/*.ts
+!package.json
+!package-lock.json

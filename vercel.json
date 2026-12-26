@@ -1,1 +1,21 @@
-{"crons":[{"path":"/api/cron","schedule":"0 9 * * *"}]}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": {
+      "root": ".",
+      "framework": "nextjs",
+      "bindings": [
+        {"type":"service","service":"api","format":"url","env":"SUBLY_API_URL"}
+      ]
+    },
+    "api": {
+      "root": ".",
+      "runtime": "container",
+      "entrypoint": "Dockerfile.backend"
+    }
+  },
+  "rewrites": [
+    {"source":"/(.*)","destination":{"service":"web"}}
+  ],
+  "crons": [{"path":"/api/cron","schedule":"0 9 * * *"}]
+}
