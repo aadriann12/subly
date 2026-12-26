@@ -1,0 +1,35 @@
+begin;
+set local search_path=sc,public;
+insert into auth.users(id) values ('11111111-1111-4111-8111-111111111111'),('22222222-2222-4222-8222-222222222222');
+insert into profiles(id,name,email) select id,'Test','invalid' from auth.users;
+insert into user_roles values ('22222222-2222-4222-8222-222222222222','admin');
+insert into subscriptions select id,gen_random_uuid(),'{"name":"Private","price":"120"}'::jsonb from profiles;
+insert into groups select gen_random_uuid(),id,'Private' from profiles where name='Test' and id::text like '111%';
+insert into group_members select id,uid,'Owner' from groups;
+insert into notification_deliveries(uid,key,channel,body) select id,'n','app','x' from profiles;
+insert into notification_deliveries(uid,key,channel,body) select id,'n','app','x' from profiles on conflict do nothing;
+do $$begin assert (select count(*)=2 from notification_deliveries);end$$;
+set local role authenticated;
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+do $$begin
+assert (select count(*)=1 from subscriptions);
+assert (select count(*)=1 from groups);
+assert not admin();
+assert (select count(*)=0 from profiles);
+begin insert into user_roles values(auth.uid(),'admin');raise exception 'escalation';exception when insufficient_privilege then null;end;
+begin insert into subscriptions values('22222222-2222-4222-8222-222222222222',gen_random_uuid(),'{"name":"X","price":"1"}');raise exception 'cross write';exception when insufficient_privilege then null;end;
+update profiles set suspended=true;assert not found;
+end$$;
+set local request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
+do $$begin
+assert admin();assert (select count(*)=1 from subscriptions);
+assert (select count(*)=0 from groups);
+delete from subscriptions where uid<>auth.uid();assert not found;
+update profiles set suspended=true where id<>auth.uid();assert found;
+end$$;
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+do $$begin assert (select count(*)=0 from subscriptions);end$$;
+reset role;
+delete from auth.users where id=auth.uid();
+do $$begin assert (select count(*)=1 from subscriptions);assert (select count(*)=0 from groups);end$$;
+rollback;
