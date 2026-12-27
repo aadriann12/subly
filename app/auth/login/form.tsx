@@ -55,6 +55,16 @@ export default function Login({
         redirect: "error",
         cache: "no-store",
       });
+      if (mode === "reset" && res.status === 409) {
+        go("login");
+        fail(
+          t(
+            "Contraseña cambiada. No pudimos confirmar el cierre de las demás sesiones. Entra y ciérralas desde tu cuenta.",
+            "Password changed. We could not confirm other sessions were closed. Sign in and close them from your account.",
+          ),
+        );
+        return;
+      }
       if (!res.ok) {
         fail(
           res.status === 429

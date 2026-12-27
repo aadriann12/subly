@@ -179,3 +179,49 @@ it.each(["reset", "confirm"])("verifies %s in isolation", async (mode) => {
   ).toBe(false);
   expect(writes).not.toHaveBeenCalled();
 });
+
+it("requires a secure Supabase origin without credentials or paths", async () => {
+  const { validAuthOrigin } = await import("../lib/auth-transport");
+  expect(validAuthOrigin("https://fixture.supabase.invalid/")).toBe(true);
+  for (const value of [
+    "http://fixture.invalid",
+    "https://user@fixture.invalid",
+    "https://fixture.invalid/api",
+    "invalid",
+    undefined,
+  ])
+    expect(validAuthOrigin(value)).toBe(false);
+});
+
+it("prevents caching and following redirects for Auth requests", async () => {
+  await login("forgot");
+  expect(remote).toHaveBeenCalledWith(
+    expect.anything(),
+    expect.objectContaining({
+      cache: "no-store",
+      redirect: "error",
+      signal: expect.any(AbortSignal),
+    }),
+  );
+});
+
+it("warns when password changed but other sessions could not be revoked", async () => {
+  remote
+    .mockImplementationOnce(async () =>
+      Response.json({
+        access_token: "test",
+        refresh_token: "fixture",
+        expires_in: 3600,
+        token_type: "bearer",
+        user,
+      }),
+    )
+    .mockImplementationOnce(async () => Response.json(user))
+    .mockImplementationOnce(async () =>
+      Response.json({ message: "unavailable" }, { status: 500 }),
+    );
+  const response = await login("reset");
+  expect(response.status).toBe(409);
+  expect(String(remote.mock.calls[2][0])).toContain("/logout?scope=global");
+  expect(writes).not.toHaveBeenCalled();
+});

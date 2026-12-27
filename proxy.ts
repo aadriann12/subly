@@ -1,3 +1,4 @@
+import { authFetch, validAuthOrigin } from "./lib/auth-transport";
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 export async function proxy(req: NextRequest) {
@@ -26,8 +27,16 @@ export async function proxy(req: NextRequest) {
   let res = response();
   const url = process.env.SUPABASE_URL,
     key = process.env.SUPABASE_PUBLISHABLE_KEY;
-  if (["/panel", "/admin"].includes(req.nextUrl.pathname) && url && key) {
+  if (
+    ["/panel", "/admin"].includes(req.nextUrl.pathname) &&
+    url &&
+    validAuthOrigin(url) &&
+    key &&
+    process.env.APP_URL &&
+    (!process.env.VERCEL || process.env.APP_URL.startsWith("https://"))
+  ) {
     const client = createServerClient(url, key, {
+      global: { fetch: authFetch },
       cookieOptions: {
         httpOnly: true,
         sameSite: "lax",

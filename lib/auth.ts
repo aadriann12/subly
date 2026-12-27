@@ -1,3 +1,4 @@
+import { authFetch, validAuthOrigin } from "./auth-transport";
 import { createServerClient, isChunkLike } from "@supabase/ssr";
 import { cookies } from "next/headers";
 export const origin =
@@ -6,7 +7,7 @@ export const origin =
     ? "https://" + process.env.VERCEL_URL
     : "http://localhost:3000");
 export const configured = !!(
-  process.env.SUPABASE_URL &&
+  validAuthOrigin(process.env.SUPABASE_URL) &&
   process.env.SUPABASE_PUBLISHABLE_KEY &&
   process.env.SUBLY_API_URL &&
   process.env.APP_URL &&
@@ -49,6 +50,7 @@ export async function auth() {
     process.env.SUPABASE_URL!,
     process.env.SUPABASE_PUBLISHABLE_KEY!,
     {
+      global: { fetch: authFetch },
       cookieOptions,
       cookies: {
         getAll: () => jar.getAll(),

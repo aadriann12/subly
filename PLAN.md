@@ -14,6 +14,10 @@
 - **P0** bloquea publicar con datos reales. **P1** completa prestaciones solicitadas. **P2** cubre mejora, escala o preparación comercial posterior.
 - Las casillas se cierran con evidencia. La ausencia de una credencial externa no justifica dar por probado el flujo.
 
+## P0-A · Protección del acceso manual
+
+La web exige HTTPS para Auth igual que Symfony. Las peticiones de Auth rechazan redirecciones, evitan caché y tienen un límite de espera. Si cambia la contraseña sin confirmar el cierre global, el formulario lo advierte. Las 57 pruebas unitarias incluyen estos casos con servicios simulados. Falta confirmar revocación y límites de intentos en Supabase con dos cuentas de prueba antes de publicar.
+
 ## P0-A · Acceso manual con correo y contraseña
 
 La decisión actual sustituye las referencias históricas a Google. [Código 706f6cf](https://github.com/aadriann12/subly/commit/706f6cf5bb57f15379baaedca791a916aeb37ca4) y [Preview de acceso](https://subly-8bm6ooh9v-adrian-7585.vercel.app/auth/login). El registro y la recuperación usan códigos por correo. Las 54 pruebas unitarias incluyen respuestas simuladas de Auth. La integración con PostgreSQL aislado comprueba la sesión y los permisos. Falta conectar Supabase según [la guía de activación](docs/symfony.md), comprobar el correo y probar dos cuentas autorizadas en Preview antes de promover. Producción sin cambios.

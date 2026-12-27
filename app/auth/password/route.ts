@@ -1,3 +1,4 @@
+import { authFetch } from "../../../lib/auth-transport";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import {
@@ -72,6 +73,7 @@ export async function POST(req: Request) {
       process.env.SUPABASE_URL!,
       process.env.SUPABASE_PUBLISHABLE_KEY!,
       {
+        global: { fetch: authFetch },
         auth: {
           persistSession: false,
           autoRefreshToken: false,
@@ -100,18 +102,22 @@ export async function POST(req: Request) {
       type: v.mode === "confirm" ? "signup" : "recovery",
     });
     if (error || !data.session) return reply(error?.status === 429 ? 429 : 400);
+    let signedOut = false;
     try {
       if (
         v.mode === "reset" &&
         (await isolated.updateUser({ password: v.password })).error
       )
         return reply(400);
-      return reply(200);
     } finally {
-      await isolated.signOut({
-        scope: v.mode === "reset" ? "global" : "local",
-      });
+      const revoked = await isolated
+        .signOut({
+          scope: v.mode === "reset" ? "global" : "local",
+        })
+        .catch(() => null);
+      signedOut = !!revoked && !revoked.error;
     }
+    return reply(v.mode === "reset" && !signedOut ? 409 : 200);
   } catch (e) {
     return reply(
       e instanceof SyntaxError
