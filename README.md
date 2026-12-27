@@ -4,7 +4,7 @@ Subly te ayuda a organizar tus suscripciones, consultar los próximos cobros en 
 
 [Visitar Subly](https://subly-es.vercel.app/) · [Probar el panel sin cuenta](https://subly-es.vercel.app/preview)
 
-**Estado del proyecto.** La web y el panel de prueba están disponibles. El panel empieza vacío y pierde los cambios al recargar la página. Usa datos ficticios. La configuración de Google, Supabase, correo y notificaciones push sigue pendiente.
+**Estado del proyecto.** La web y el panel de prueba están disponibles. El panel empieza vacío y pierde los cambios al recargar la página. Usa datos ficticios. La configuración de Supabase, correo y notificaciones push sigue pendiente.
 
 ![Portada de Subly con la calculadora de gastos y el acceso al panel de prueba](docs/subly.png)
 
@@ -31,7 +31,7 @@ npm ci
 npm run dev
 ```
 
-Abre [la web](http://localhost:3000) o [el panel temporal](http://localhost:3000/preview). El panel temporal empieza vacío, funciona en memoria y pierde los cambios al recargar. No subas datos reales a esa vista. Sin configuración de Google y Supabase las rutas privadas deniegan el acceso. El botón de Google informa de la falta de configuración.
+Abre [la web](http://localhost:3000) o [el panel temporal](http://localhost:3000/preview). El panel temporal empieza vacío, funciona en memoria y pierde los cambios al recargar. No subas datos reales a esa vista. Sin configuración de Supabase las rutas privadas deniegan el acceso. La pantalla /auth/login muestra el estado y permite abrir el panel de prueba.
 
 ## Arquitectura
 
@@ -80,13 +80,13 @@ Crea .env.local para Next a partir de .env.example solo en tu entorno. Configura
 | VAPID_CONTACT | Dirección mailto del operador para Web Push |
 | NEXT_PUBLIC_CONTACT | Correo público de contacto del producto |
 
-## Supabase y Google
+## Supabase y acceso con contraseña
 
 1. Utiliza el proyecto de pruebas autorizado de Subly. Estas instrucciones de inicialización solo sirven para una instancia vacía. Conserva una copia antes de aplicar cambios. Ejecuta con SQL Editor o psql, en orden, [001](sql/001.sql), [002](sql/002.sql), [003](sql/003.sql) y [004](sql/004.sql). Se requiere un proyecto limpio con auth.users, auth.uid, rol authenticated y Storage. 001 crea sc. 002 carga el catálogo. 003 crea el bucket privado receipts. 004 añade limpieza de objetos, índices y perfil automático. No ejecutar los scripts de tests en Supabase.
 2. Revisa y aplica manualmente [005](sql/005.sql) tras una copia y prueba aislada según la [guía de activación](docs/symfony.md). Mantén sc fuera de los esquemas expuestos. Verifica los privilegios de la conexión del servidor y los privilegios efectivos de authenticated, anon y del propietario de las tablas. La conexión de tareas y gestión necesita acceso a sc para el trabajo privilegiado y capacidad de asumir authenticated en transacción. No uses la cuenta maestra como solución permanente. Validar estos permisos en staging es obligatorio.
-3. En Google Cloud crea un cliente OAuth de tipo web. Usa el callback que muestra Supabase para el proveedor Google, normalmente https://PROJECT_REF.supabase.co/auth/v1/callback. Configura únicamente identidad, correo y perfil. Configura identificador y secreto en Supabase Auth. Deshabilita correo con contraseña, acceso anónimo y demás proveedores.
-4. En Supabase configura Site URL con el origen y autoriza exactamente APP_URL/auth/callback por entorno. Google vuelve primero a Supabase. Supabase vuelve a la ruta de Next que intercambia el código PKCE por la sesión. Evita comodines amplios. Sigue la [guía de Google de Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google).
-5. Inicia sesión con dos cuentas de prueba autorizadas. Comprueba perfil inicial, foto, cookies, cierre, permisos negativos, exportación y borrado. Las pruebas locales no validan estos pasos.
+3. En el proyecto exclusivo de Subly, revisa [006](sql/006.sql) y ejecútalo manualmente después de 005. Conserva los UUID y crea los perfiles de correo que falten. Verifica antes qué cuentas contiene Auth.
+4. Activa Email, confirmación de correo y registro en Supabase Auth. Configura los códigos en las plantillas según la [guía](docs/symfony.md). El acceso es por contraseña. Si usabas Google, solicita un código desde «¿Olvidaste la contraseña?» con ese mismo correo. No crees una cuenta duplicada.
+5. Con dos cuentas autorizadas comprueba alta, confirmación, recuperación, acceso, cookies, cierre, permisos negativos, exportación y borrado. Las pruebas locales no validan los proveedores alojados.
 
 ### Primer administrador
 
@@ -140,7 +140,7 @@ Las aserciones de RLS usan dos propietarios, un administrador, intentos de lectu
 
 ## Despliegue en Vercel
 
-La [web pública](https://subly-es.vercel.app) y la [vista temporal](https://subly-es.vercel.app/preview) se publicaron por API en el [proyecto subly](https://vercel.com/adrian-7585/subly). El despliegue es independiente de Git. Los cambios locales no se actualizan automáticamente. APP_URL apunta al dominio público. Quedan pendientes Google, Supabase, correo y push. No introduzcas datos reales en la vista temporal.
+La [web pública](https://subly-es.vercel.app) y la [vista temporal](https://subly-es.vercel.app/preview) se publicaron por API en el [proyecto subly](https://vercel.com/adrian-7585/subly). El despliegue es independiente de Git. Los cambios locales no se actualizan automáticamente. APP_URL apunta al dominio público. Quedan pendientes Supabase, correo y push. No introduzcas datos reales en la vista temporal.
 
 La rama de migración define Next y el contenedor de Symfony como servicios en vercel.json. Las Previews se crean por API con la referencia de la rama. Para futuras entregas autorizadas utiliza la raíz del repositorio. Fija el runtime de Node probado, instala con npm ci y compila con npm run build. Aísla variables de Preview y Production, bases y callbacks. Valida cookies, permisos, caché, tamaños de carga y límites de función en staging. Antes de habilitar datos reales verifica copias restaurables, observabilidad, presupuesto, política de privacidad, dominio y reversión. Un rollback de aplicación no revierte migraciones. Mantén cambios SQL compatibles y ensaya la recuperación sobre copia.
 

@@ -392,7 +392,7 @@ for (const width of [320,1440]) test("manual login and recovery "+width,async ({
  await page.getByText("Volver al inicio de sesión").click();
  await page.getByText("Crear cuenta").click();
  await expect(page.locator('input[name=password]')).toHaveAttribute("autocomplete","new-password");
- await page.getByText("Probar el panel sin cuenta").click();
+ await page.getByRole("link",{name:"Probar el panel sin cuenta",exact:true}).click();
  await expect(page.getByRole("heading",{name:"Resumen"})).toBeVisible();
  const res=await request.post("/auth/password",{headers:{origin:"http://127.0.0.1:3198"},data:{mode:"login"}});
  expect(res.status()).toBe(503);

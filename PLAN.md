@@ -4,7 +4,7 @@
 
 **Objetivo** — Poder responder cuánto cuesta mantener los servicios, qué se ha pagado, qué queda por pagar y qué decisiones permiten reducir gasto. Separar siempre gasto equivalente, caja confirmada, previsión y coste individual.
 
-**Diseño aprobado para la implementación** — Next.js App Router, TypeScript estricto, React, Tailwind y componentes propios. Geist, esmeralda, fondos neutros, marca de capas, iconografía Lucide, tarjetas ligeras y gráficos Recharts. Navegación lateral en escritorio, inferior con alta destacada en móvil. SSR para las rutas de acceso, componentes de cliente para interacción. Zod y formularios controlados en vez de añadir otro gestor de formularios. PostgreSQL de Supabase con esquema privado sc, Auth Google y Storage privado. Resend por HTTPS, Web Push con VAPID, cotizaciones del BCE y ejecución programada en servidor.
+**Diseño aprobado para la implementación** — Next.js App Router, TypeScript estricto, React, Tailwind y componentes propios. Geist, esmeralda, fondos neutros, marca de capas, iconografía Lucide, tarjetas ligeras y gráficos Recharts. Navegación lateral en escritorio, inferior con alta destacada en móvil. SSR para las rutas de acceso, componentes de cliente para interacción. Zod y formularios controlados en vez de añadir otro gestor de formularios. PostgreSQL de Supabase con esquema privado sc, Auth por correo y contraseña y Storage privado. Resend por HTTPS, Web Push con VAPID, cotizaciones del BCE y ejecución programada en servidor.
 
 ## Cómo interpretar el estado
 
@@ -13,6 +13,10 @@
 - **Externo** indica que falta configuración o una prueba con el proveedor real.
 - **P0** bloquea publicar con datos reales. **P1** completa prestaciones solicitadas. **P2** cubre mejora, escala o preparación comercial posterior.
 - Las casillas se cierran con evidencia. La ausencia de una credencial externa no justifica dar por probado el flujo.
+
+## P0-A · Acceso manual con correo y contraseña
+
+La decisión actual sustituye las referencias históricas a Google. [Código 706f6cf](https://github.com/aadriann12/subly/commit/706f6cf5bb57f15379baaedca791a916aeb37ca4) y [Preview de acceso](https://subly-8bm6ooh9v-adrian-7585.vercel.app/auth/login). El registro y la recuperación usan códigos por correo. Las 54 pruebas unitarias incluyen respuestas simuladas de Auth. La integración con PostgreSQL aislado comprueba la sesión y los permisos. Falta conectar Supabase según [la guía de activación](docs/symfony.md), comprobar el correo y probar dos cuentas autorizadas en Preview antes de promover. Producción sin cambios.
 
 ## P0-A y P0-B · Continuación del 27 de diciembre de 2026
 
@@ -40,8 +44,8 @@ En Chromium se verificaron portada, modo de prueba, móvil a 320 y 390 px, escri
 ## Punto exacto de continuación
 
 1. Ejecutar los comandos de README.md desde Subly. Abrir /preview y comprobar que el alta de un servicio anual de 120 EUR muestra 10 EUR mensuales y un único cargo de 120 en el mes de vencimiento.
-2. Continuar con P0-A y P0-B. Identificar el proyecto Supabase de pruebas autorizado, comprobar 001–004 antes de aplicar solo lo que falte, revisar 005 y validar el ciclo de dos cuentas Google de prueba. En ausencia de esas credenciales continuar P0-C con la versión histórica del calendario y P1-D con el progreso de metas.
-3. Los siguientes cambios de esquema empiezan en sql/006.sql. Mantener compatibilidad con el JSON de copias existente y no sobrescribir migraciones ya aplicadas.
+2. Continuar con P0-A y P0-B. Identificar el proyecto Supabase de pruebas autorizado, comprobar 001–004 antes de aplicar solo lo que falte, revisar 005 y 006 y validar el ciclo de dos cuentas de correo de prueba. En ausencia de esas credenciales continuar P0-C con la versión histórica del calendario y P1-D con el progreso de metas.
+3. Los siguientes cambios de esquema empiezan en sql/007.sql. Mantener compatibilidad con el JSON de copias existente y no sobrescribir migraciones ya aplicadas.
 4. Anotar en la sección de validación el entorno, el resultado y cualquier diferencia respecto a las pruebas locales. No desplegar en producción sin autorización separada.
 
 ## Matriz de los 32 requisitos
@@ -50,7 +54,7 @@ En Chromium se verificaron portada, modo de prueba, móvil a 320 y 390 px, escri
 | --- | --- | --- | --- |
 | 01 | Objetivo · Parcial | Gestión privada, calendario, importes, recomendaciones y simulación | Cerrar P0 y validar un ciclo completo con cuentas reales de prueba |
 | 02 | Stack · Local | Next, React, TS estricto, Tailwind, Lucide, Recharts, Zod, pg, Supabase SSR, PWA | Confirmar paridad del runtime de Vercel, versiones y presupuesto de JS |
-| 03 | Acceso · Externo | Google exclusivo, PKCE, cookies HTTP-only, acceso a panel, cierre local y de otras sesiones, exportación y borrado | Probar alta, refresco, expiración, revocación, suspensión, borrado de Auth y objetos con dos cuentas |
+| 03 | Acceso · Externo | Correo y contraseña, confirmación por código, cookies HTTP-only, acceso a panel, cierre local y de otras sesiones, exportación y borrado | Probar alta, refresco, expiración, revocación, suspensión, borrado de Auth y objetos con dos cuentas |
 | 04 | UX · Parcial | Marca, temas, diálogos, estados de carga, vista móvil y escritorio | Auditoría WCAG 2.2 AA, lector de pantalla, contraste en ambos temas, teclado y dispositivos físicos |
 | 05 | Web pública · Parcial | Landing, calculadora, vista interactiva, FAQ, privacidad, términos y contacto | Identidad del responsable, contacto operativo, textos legales y condiciones revisados |
 | 06 | Onboarding · Parcial | Perfil, país, zona, idioma, moneda, presupuesto, avisos, selección múltiple, omitir y retomar | Probar primera sesión real, permitir fechas y frecuencias distintas por cada alta rápida |
@@ -105,7 +109,7 @@ En Chromium se verificaron portada, modo de prueba, móvil a 320 y 390 px, escri
 - [x] Probar en PostgreSQL desechable que A no lee ni escribe datos de B, que el usuario normal no se promueve y que el administrador no ve finanzas ajenas.
 - [x] Comprobar bloqueo de rutas privadas sin autenticación, cron sin secreto y escritura de origen ajeno.
 - [ ] Aplicar en staging las migraciones 001–004 y los permisos de servidor con una identidad de base restringida. Confirmar que sc no se expone por PostgREST y que el rol de ejecución puede cambiar localmente a authenticated.
-- [ ] Hacer dos altas Google, volver a iniciar sesión, renovar cookies, cancelar consentimiento, cerrar las demás sesiones y suspender/reactivar. Verificar que la sesión revocada no recupera datos privados.
+- [ ] Hacer dos altas por correo, volver a iniciar sesión, renovar cookies, recuperar contraseña, cerrar las demás sesiones y suspender/reactivar. Verificar que la sesión revocada no recupera datos privados.
 - [ ] Comprobar que la API rechaza identificadores ajenos, versiones obsoletas, roles intentados desde el cliente y sesiones de proveedor incorrecto. Evitar el envío de datos privados en mensajes o trazas.
 - [ ] Añadir auditoría de destino y operación sin conservar contenido financiero, y validar los límites de cuerpo bajo carga real.
 
