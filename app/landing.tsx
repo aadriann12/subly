@@ -100,7 +100,7 @@ export default function Landing({ failed }: { failed: boolean }) {
                 className="btn primary"
               >
                 <ArrowRight />
-                {t("Entrar con correo|Sign in with email")}
+                {t("Entrar en Subly|Sign in to Subly")}
               </a>
               <a href={preview} className="btn">
                 <Play size={16} />

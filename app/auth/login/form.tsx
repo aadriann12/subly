@@ -39,10 +39,25 @@ export default function Login({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || !available) return;
+    const form = new FormData(event.currentTarget);
+    // Read the submitted field, including password-manager autofill.
+    const address = String(form.get("email") ?? "").trim();
+    setEmail(address);
+    if (
+      (mode === "register" || mode === "reset") &&
+      form.get("password") !== form.get("confirmPassword")
+    ) {
+      fail(t("Las contraseñas no coinciden.", "Passwords do not match."));
+      event.currentTarget
+        .querySelector<HTMLInputElement>('[name="confirmPassword"]')
+        ?.focus();
+      return;
+    }
     const body = JSON.stringify({
-      ...Object.fromEntries(new FormData(event.currentTarget)),
-      email: email.trim(),
       mode,
+      email: address,
+      ...(needsPassword ? { password: form.get("password") } : {}),
+      ...(code ? { token: form.get("token") } : {}),
     });
     wait(true);
     fail("");
@@ -133,8 +148,8 @@ export default function Login({
               )
             : mode === "forgot"
               ? t(
-                  "Usa el correo de tu cuenta, también si antes entrabas con Google.",
-                  "Use your account email, including if you previously used Google.",
+                  "Introduce el correo de tu cuenta para solicitar un código.",
+                  "Enter your account email to request a code.",
                 )
               : mode === "register"
                 ? t(
@@ -171,7 +186,10 @@ export default function Login({
               <input
                 name="email"
                 type="email"
-                autoComplete="email"
+                autoComplete={mode === "forgot" ? "email" : "username"}
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 maxLength={254}
                 required
                 value={email}
@@ -221,6 +239,7 @@ export default function Login({
                       ? t("Ocultar contraseña", "Hide password")
                       : t("Mostrar contraseña", "Show password")
                   }
+                  aria-pressed={shown}
                   onClick={() => show(!shown)}
                 >
                   {shown ? <EyeOff /> : <Eye />}
@@ -231,6 +250,23 @@ export default function Login({
                   {t("Mínimo 12 caracteres.", "At least 12 characters.")}
                 </small>
               )}
+            </label>
+          )}
+          {(mode === "register" || mode === "reset") && (
+            <label>
+              {t("Repite la contraseña", "Repeat password")}
+              <span>
+                <LockKeyhole size={18} />
+                <input
+                  type={shown ? "text" : "password"}
+                  name="confirmPassword"
+                  autoComplete="new-password"
+                  required
+                  minLength={12}
+                  maxLength={256}
+                  disabled={!available || busy}
+                />
+              </span>
             </label>
           )}
           {mode === "login" && (

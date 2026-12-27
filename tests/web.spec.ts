@@ -379,9 +379,14 @@ test("scenario preview, rates, selective save and recommendation conflicts", asy
 for (const width of [320,1440]) test("manual login and recovery "+width,async ({page,request})=>{
  await page.setViewportSize({width,height:820});
  await page.goto("/");
- await page.getByRole("link",{name:"Entrar con correo"}).click();
+ await page.getByRole("link",{name:"Entrar en Subly"}).click();
  await expect(page).toHaveURL(/auth\/login/);
- await expect(page.getByLabel("Correo electrónico")).toBeVisible();
+ await expect(page.getByLabel("Correo electrónico")).toHaveAttribute("autocomplete","username");
+ await expect(page.locator('input[name=confirmPassword]')).toHaveCount(0);
+ await page.getByRole("button",{name:"Mostrar contraseña"}).click();
+ await expect(page.locator('input[name=password]')).toHaveAttribute("type","text");
+ await page.getByRole("button",{name:"Ocultar contraseña"}).click();
+ await expect(page.locator('input[name=password]')).toHaveAttribute("type","password");
  await expect(page.locator('input[name=password]')).toHaveAttribute("autocomplete","current-password");
  await expect(page.getByRole("button",{name:"Iniciar sesión"})).toBeDisabled();
  await expect(page.getByText("El acceso todavía", {exact:false})).toBeVisible();
@@ -392,6 +397,7 @@ for (const width of [320,1440]) test("manual login and recovery "+width,async ({
  await page.getByText("Volver al inicio de sesión").click();
  await page.getByText("Crear cuenta").click();
  await expect(page.locator('input[name=password]')).toHaveAttribute("autocomplete","new-password");
+ await expect(page.getByLabel("Repite la contraseña")).toHaveAttribute("autocomplete","new-password");
  await page.getByRole("link",{name:"Probar el panel sin cuenta",exact:true}).click();
  await expect(page.getByRole("heading",{name:"Resumen"})).toBeVisible();
  const res=await request.post("/auth/password",{headers:{origin:"http://127.0.0.1:3198"},data:{mode:"login"}});

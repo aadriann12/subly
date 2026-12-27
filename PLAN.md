@@ -14,6 +14,10 @@
 - **P0** bloquea publicar con datos reales. **P1** completa prestaciones solicitadas. **P2** cubre mejora, escala o preparación comercial posterior.
 - Las casillas se cierran con evidencia. La ausencia de una credencial externa no justifica dar por probado el flujo.
 
+## P0-A · Entrada con correo como usuario
+
+El inicio de sesión pide correo y contraseña, con autocompletado de credenciales. Alta y cambio comprueban la repetición de la contraseña en el navegador. Tras compilar, ejecutar `npm run e2e -- --config=playwright.login.config.ts` para comprobar los envíos con respuestas simuladas a 320 y 1440 px. La validación con dos cuentas reales sigue pendiente.
+
 ## P0-A · Protección del acceso manual
 
 La web exige HTTPS para Auth igual que Symfony. Las peticiones de Auth rechazan redirecciones, evitan caché y tienen un límite de espera. Si cambia la contraseña sin confirmar el cierre global, el formulario lo advierte. Las 57 pruebas unitarias incluyen estos casos con servicios simulados. Falta confirmar revocación y límites de intentos en Supabase con dos cuentas de prueba antes de publicar.
