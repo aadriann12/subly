@@ -1,4 +1,4 @@
-import { createServerClient } from "@supabase/ssr";
+import { createServerClient, isChunkLike } from "@supabase/ssr";
 import { cookies } from "next/headers";
 export const origin =
   process.env.APP_URL ||
@@ -14,17 +14,42 @@ export const configured = !!(
     (!process.env.VERCEL &&
       /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)))
 );
+const cookieOptions = {
+  httpOnly: true,
+  sameSite: "lax",
+  secure: origin.startsWith("https:"),
+  path: "/",
+} as const;
+
+// Symfony has already revoked this session. A second remote logout could
+// fail and leave stale refresh-token chunks on the user's device.
+export async function clearSessionCookies() {
+  const jar = await cookies();
+  const project = new URL(process.env.SUPABASE_URL!).hostname.split(".")[0];
+  const key = `sb-${project}-auth-token`;
+  const keys = [
+    key,
+    key + "-code-verifier",
+    key + "-user",
+    key + "-flows-code-verifier",
+  ];
+  for (const { name } of jar.getAll()) {
+    const flow =
+      name.startsWith(key) &&
+      /^-flow-[A-Za-z0-9_-]{8,64}-code-verifier(?:\.\d+)?$/.test(
+        name.slice(key.length),
+      );
+    if (flow || keys.some((k) => isChunkLike(name, k)))
+      jar.set(name, "", { ...cookieOptions, maxAge: 0 });
+  }
+}
 export async function auth() {
   const jar = await cookies();
   return createServerClient(
     process.env.SUPABASE_URL!,
     process.env.SUPABASE_PUBLISHABLE_KEY!,
     {
-      cookieOptions: {
-        httpOnly: true,
-        sameSite: "lax",
-        secure: origin.startsWith("https:"),
-      },
+      cookieOptions,
       cookies: {
         getAll: () => jar.getAll(),
         setAll: (values) => {
@@ -38,15 +63,6 @@ export async function auth() {
       },
     },
   );
-}
-export async function identity() {
-  if (!configured) return null;
-  const {
-    data: { user },
-  } = await (await auth()).auth.getUser();
-  return user?.app_metadata.provider === "google" && user.email_confirmed_at
-    ? user
-    : null;
 }
 export async function boundedBody(req: Request, max: number) {
   if (Number(req.headers.get("content-length")) > max) throw Error("413");

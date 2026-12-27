@@ -1,11 +1,24 @@
-import { auth, configured, identity, origin, boundedBody } from "./auth";
+import {
+  auth,
+  configured,
+  origin,
+  boundedBody,
+  clearSessionCookies,
+} from "./auth";
 
 export async function session() {
-  const user = await identity();
-  if (!user) return null;
-  const { data } = await (await auth()).auth.getSession();
-  if (!data.session || data.session.user.id !== user.id) return null;
-  return { user, token: data.session.access_token };
+  if (!configured) return null;
+  const client = await auth();
+  const { data } = await client.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) return null;
+  // Never derive identity from the unverified user embedded in the cookie.
+  const {
+    data: { user },
+  } = await client.auth.getUser(token);
+  return user?.app_metadata.provider === "google" && user.email_confirmed_at
+    ? { user, token }
+    : null;
 }
 
 export async function backend(
@@ -72,11 +85,7 @@ export async function gateway(
     if (!result.ok) return failure(result.status);
     if (path === "/data" && body) {
       const { op } = JSON.parse(new TextDecoder().decode(body));
-      if (op === "logout" || op === "erase") {
-        // The API has revoked the session. Clear the cookie chunks on this response.
-        const { error } = await (await auth()).auth.signOut({ scope: "local" });
-        if (error && op === "logout") return failure(503);
-      }
+      if (op === "logout" || op === "erase") await clearSessionCookies();
     }
     const out = new Headers({
       "Cache-Control": "private,no-store",
