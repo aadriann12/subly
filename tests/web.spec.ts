@@ -376,11 +376,24 @@ test("scenario preview, rates, selective save and recommendation conflicts", asy
   await page.screenshot({ path: "test-results/scenario320.png" });
 });
 
-test("Google only, missing configuration returns to the same origin",async ({page,request})=>{
-  await page.goto("/");
-  await page.getByRole("link",{name:"Continuar con Google"}).click();
-  await expect(page.getByRole("alert")).toContainText("Google no está disponible");
-  expect(new URL(page.url()).origin).toBe("http://127.0.0.1:3198");
-  const callback=await request.get("/auth/callback?next=https://invalid.example",{maxRedirects:0});
-  expect(callback.headers().location).toBe("http://127.0.0.1:3198/?error=google");
+for (const width of [320,1440]) test("manual login and recovery "+width,async ({page,request})=>{
+ await page.setViewportSize({width,height:820});
+ await page.goto("/");
+ await page.getByRole("link",{name:"Entrar con correo"}).click();
+ await expect(page).toHaveURL(/auth\/login/);
+ await expect(page.getByLabel("Correo electrónico")).toBeVisible();
+ await expect(page.locator('input[name=password]')).toHaveAttribute("autocomplete","current-password");
+ await expect(page.getByRole("button",{name:"Iniciar sesión"})).toBeDisabled();
+ await expect(page.getByText("El acceso todavía", {exact:false})).toBeVisible();
+ await page.screenshot({path:"test-results/login"+width+".png"});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+ await page.getByText("¿Olvidaste la contraseña?").click();
+ await expect(page.getByRole("heading")).toContainText("Recuperar");
+ await page.getByText("Volver al inicio de sesión").click();
+ await page.getByText("Crear cuenta").click();
+ await expect(page.locator('input[name=password]')).toHaveAttribute("autocomplete","new-password");
+ await page.getByText("Probar el panel sin cuenta").click();
+ await expect(page.getByRole("heading",{name:"Resumen"})).toBeVisible();
+ const res=await request.post("/auth/password",{headers:{origin:"http://127.0.0.1:3198"},data:{mode:"login"}});
+ expect(res.status()).toBe(503);
 });

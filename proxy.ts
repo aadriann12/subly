@@ -51,6 +51,7 @@ export const config = {
     "/",
     "/admin",
     "/panel",
+    "/auth/login",
     "/preview",
     "/invite",
     "/privacidad",

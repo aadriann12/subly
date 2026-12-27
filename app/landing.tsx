@@ -17,25 +17,6 @@ import { Brand, Logo, Install } from "./ui";
 import { translate } from "@/lib/i18n";
 import { D, sum } from "@/lib/model";
 import catalog from "@/lib/catalog.json";
-function Google() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <path
-        fill="#4285F4"
-        d="M22.6 12.2c0-.8-.1-1.6-.2-2.2H12v4.3h6a5.1 5.1 0 0 1-2.2 3.3v2.8h3.6c2.1-1.9 3.2-4.8 3.2-8.2Z"
-      />
-      <path
-        fill="#34A853"
-        d="M12 23c3 0 5.5-1 7.4-2.6l-3.6-2.8A6.6 6.6 0 0 1 5.7 14H2v2.9A11 11 0 0 0 12 23"
-      />
-      <path fill="#FBBC05" d="M5.7 14a7 7 0 0 1 0-4V7H2a11 11 0 0 0 0 10Z" />
-      <path
-        fill="#EA4335"
-        d="M12 5.3c1.7 0 3.2.6 4.4 1.7l3.2-3.1A11 11 0 0 0 2 7l3.7 3A6.6 6.6 0 0 1 12 5.3"
-      />
-    </svg>
-  );
-}
 export default function Landing({ failed }: { failed: boolean }) {
   const [en, lang] = useState(false),
     [menu, toggle] = useState(false),
@@ -68,7 +49,10 @@ export default function Landing({ failed }: { failed: boolean }) {
             <button className="plain" onClick={() => lang(!en)}>
               {en ? "ES" : "EN"}
             </button>
-            <a className="btn primary" href="/auth/login">
+            <a
+              className="btn primary"
+              href={en ? "/auth/login?lang=en" : "/auth/login"}
+            >
               {t("Iniciar sesión|Sign in")} <ArrowRight />
             </a>
             <button
@@ -111,11 +95,12 @@ export default function Landing({ failed }: { failed: boolean }) {
               )}
             </p>
             <div className="actions">
-              <a href="/auth/login" className="btn primary">
-                <span className="google">
-                  <Google />
-                </span>
-                {t("Continuar con Google|Continue with Google")}
+              <a
+                href={en ? "/auth/login?lang=en" : "/auth/login"}
+                className="btn primary"
+              >
+                <ArrowRight />
+                {t("Entrar con correo|Sign in with email")}
               </a>
               <a href={preview} className="btn">
                 <Play size={16} />
@@ -124,9 +109,7 @@ export default function Landing({ failed }: { failed: boolean }) {
             </div>
             {failed && (
               <p role="alert">
-                {t(
-                  "Google no está disponible. Comprueba la configuración de acceso.|Google is unavailable. Check login configuration.",
-                )}
+                {t("Vuelve a iniciar sesión.|Please sign in again.")}
               </p>
             )}
           </section>
@@ -288,7 +271,7 @@ export default function Landing({ failed }: { failed: boolean }) {
           <h2>{t(links[1])}</h2>
           <p>
             {t(
-              "Accede con Google, añade tus servicios o importa un CSV y revisa tus próximos pagos. Decide qué conservar con el simulador de ahorro.|Sign in with Google, add services or import CSV and review upcoming payments. Use the simulator to decide what to keep.",
+              "Accede con tu correo, añade tus servicios o importa un CSV y revisa tus próximos pagos. Decide qué conservar con el simulador de ahorro.|Sign in with email, add services or import CSV and review upcoming payments. Use the simulator to decide what to keep.",
             )}
           </p>
           <a className="btn" href={preview}>

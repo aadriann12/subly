@@ -1042,3 +1042,20 @@ pre {
     overflow-wrap: anywhere;
   }
 }
+.signin { min-height:100svh;display:grid;place-items:center;padding:24px 14px;background:radial-gradient(ellipse at top,var(--tint),var(--bg) 72%); }
+.signin .card { width:min(100%,430px);padding:clamp(18px,5vw,36px);display:grid;gap:16px;box-shadow:0 12px 45px #0037290b; }
+.signin h1 { font-size:clamp(24px,6vw,30px);line-height:1.2;letter-spacing:-.04em;margin:10px 0 -7px; }
+.signin p,.signin small {color:var(--muted)}
+.signin form,.signin label {display:grid;gap:14px}
+.signin label {gap:6px;font-weight:600}
+.signin label span {position:relative;display:flex;align-items:center;}
+.signin label span>svg {position:absolute;left:13px;color:var(--muted)}
+.signin label span button {position:absolute;right:4px;padding:10px}
+.signin input {width:100%;height:48px;font-size:16px;font-weight:400}
+.signin span input {padding:0 43px}
+.signin button,.signin .card>a {justify-content:center;text-align:center}
+.signin button.plain,.signin .line>a:last-child {color:var(--green);font-weight:600}
+.signin form .plain {justify-self:end;padding:0}
+.signin .primary {min-height:48px}
+.signin [role=alert] {color:#b12c21}
+.signin .card>a {border-top:1px solid var(--line);padding-top:16px}

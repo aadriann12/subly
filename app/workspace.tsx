@@ -146,7 +146,7 @@ export default function Workspace({
       <main className="section wrap">
         {msg}
         <a className="btn" href="/auth/login">
-          Google
+          Iniciar sesión / Sign in
         </a>
       </main>
     ) : (
@@ -264,7 +264,7 @@ export default function Workspace({
           </button>
         ) : (
           <a href="/auth/login">
-            Google <ArrowLeftRight />
+            {t("Iniciar sesión|Sign in")} <ArrowLeftRight />
           </a>
         )}
       </aside>

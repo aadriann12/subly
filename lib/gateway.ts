@@ -16,9 +16,7 @@ export async function session() {
   const {
     data: { user },
   } = await client.auth.getUser(token);
-  return user?.app_metadata.provider === "google" && user.email_confirmed_at
-    ? { user, token }
-    : null;
+  return user?.email_confirmed_at ? { user, token } : null;
 }
 
 export async function backend(

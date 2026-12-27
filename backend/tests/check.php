@@ -135,12 +135,12 @@ function account(): array
     global $root,$requestTokens;
     $uid = uuid();
     $sid = uuid();
-    $root->prepare("insert into auth.users(id,email,raw_app_meta_data) values(?,'qa@example.invalid','{\"provider\":\"google\"}')")->execute([$uid]);
+    $root->prepare("insert into auth.users(id,email_confirmed_at,email,raw_app_meta_data) values(?,now(),'qa@example.invalid','{\"provider\":\"email\"}')")->execute([$uid]);
     $root->prepare('insert into auth.sessions(id,user_id) values(?,?)')->execute([$sid,$uid]);
     $claims = ['sub' => $uid,'iss' => 'https://auth.invalid/auth/v1','aud' => 'authenticated','role' => 'authenticated',
-        'exp' => time() + 1800,'session_id' => $sid,'amr' => [['method' => 'oauth']]];
+        'exp' => time() + 1800,'session_id' => $sid,'amr' => [['method' => 'password']]];
     $token = 'fixture.'.rtrim(strtr(base64_encode(json_encode($claims)), '+/', '-_'), '=').'.fixture';
-    $requestTokens[$token] = ['id' => $uid,'app_metadata' => ['provider' => 'google','providers' => ['google']],'email_confirmed_at' => gmdate('c')];
+    $requestTokens[$token] = ['id' => $uid,'app_metadata' => ['provider' => 'email','providers' => ['email']],'email_confirmed_at' => gmdate('c')];
     return [$token,$uid,$sid];
 }
 
@@ -160,18 +160,22 @@ try {
     writeOp($a, 0, 'save', ['uid' => $other], 400);
     writeOp($b, 0, 'manage', ['action' => 'suspend','id' => $uid,'value' => true], 403);
     requestApi('GET', '/data?admin=1', 403, $a);
-    $requestTokens[$b]['app_metadata']['provider'] = 'email';
+    $requestTokens[$b]['email_confirmed_at'] = null;
     requestApi('GET', '/session', 401, $b);
-    $requestTokens[$b]['app_metadata']['provider'] = 'google';
-    $requestTokens[$b]['app_metadata']['providers'][] = 'email';
-    requestApi('GET', '/session', 401, $b);
-    $requestTokens[$b]['app_metadata']['providers'] = ['google'];
+    $requestTokens[$b]['email_confirmed_at'] = gmdate('c');
+    foreach (['oauth','recovery','otp'] as $method) {
+        $claims = json_decode(base64_decode(strtr(explode('.', $b)[1], '-_', '+/')), true);
+        $claims['amr'] = [['method'=>$method]];
+        $invalid = 'fixture.'.rtrim(strtr(base64_encode(json_encode($claims)), '+/', '-_'), '=').'.fixture';
+        $requestTokens[$invalid] = $requestTokens[$b];
+        requestApi('GET', '/session', 401, $invalid);
+    }
     $root->prepare("update auth.sessions set not_after = now() - interval '1 second' where id=?")->execute([$sid]);
     requestApi('GET', '/session', 401, $a);
     $root->prepare('update auth.sessions set not_after=null, user_id=? where id=?')->execute([$other,$sid]);
     requestApi('GET', '/data', 401, $a);
     $root->prepare('update auth.sessions set user_id=? where id=?')->execute([$uid,$sid]);
-    check(true, 'origin, identity, linked providers, expired or foreign session and role rejected');
+    check(true, 'origin, identity, non-password methods, expired or foreign session and role rejected');
     $id = uuid();
     $day = gmdate('Y-m-d');
     $s = ['name' => 'Example','price' => '120','currency' => 'EUR','period' => 'year','start' => $day,'next' => $day,'state' => 'active','id' => $id];

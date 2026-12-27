@@ -3,8 +3,8 @@ import { Brand } from "../ui";
 const pages = {
   privacidad: [
     "Privacidad · Privacy",
-    "Usamos el identificador de Google, nombre, correo y foto para iniciar sesión. Conservamos tus preferencias, servicios, movimientos seleccionados y archivos en Supabase para prestar el servicio hasta que los elimines. Vercel aloja la aplicación. Si activas avisos, Resend o el proveedor push procesan las entregas. No conectamos bancos. Solo se comparten con el grupo los datos que publicas en él. Exporta o elimina tu cuenta desde Configuración. Las copias del proveedor pueden tener plazos adicionales.",
-    "We use Google identity, email, name and photo to sign you in. Supabase stores your entries until deletion. Vercel hosts the app. Optional alerts use Resend or push providers. No bank connections. Export or erase your account in Settings.",
+    "Supabase Auth gestiona tu correo y contraseña. Subly identifica tu cuenta por su identificador de usuario. Conservamos tus preferencias, servicios, movimientos seleccionados y archivos en Supabase para prestar el servicio hasta que los elimines. Vercel aloja la aplicación. Si activas avisos, Resend o el proveedor push procesan las entregas. No conectamos bancos. Solo se comparten con el grupo los datos que publicas en él. Exporta o elimina tu cuenta desde Configuración. Las copias del proveedor pueden tener plazos adicionales.",
+    "Supabase Auth handles your email and password. Subly uses your account ID. Supabase stores your entries until deletion. Vercel hosts the app. Optional alerts use Resend or push providers. No bank connections. Export or erase your account in Settings.",
   ],
   terminos: [
     "Términos · Terms",

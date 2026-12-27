@@ -45,5 +45,5 @@ test("OpenAPI enumerates commands, binary download and scheduler authorization",
     paths["/file"].get.responses["200"].content["application/pdf"],
   ).toBeDefined();
   expect(paths["/cron"].get.security).toEqual([{ Scheduler: [] }]);
-  expect(paths["/session"].get.security).toEqual([{ GoogleSession: [] }]);
+  expect(paths["/session"].get.security).toEqual([{ PasswordSession: [] }]);
 });

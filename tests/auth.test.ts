@@ -17,7 +17,7 @@ vi.mock("next/headers", () => ({
 const origin = "https://app.invalid";
 const user = {
   id: "owner",
-  app_metadata: { provider: "google" },
+  app_metadata: { provider: "email" },
   email_confirmed_at: "2026-01-01T00:00:00Z",
   user_metadata: { padding: "x".repeat(4000) },
 };
@@ -58,16 +58,20 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-async function login(query = "code=test") {
-  const { GET: start } = await import("../app/auth/login/route");
-  const location = new URL((await start()).headers.get("location")!);
-  expect(location.searchParams.get("provider")).toBe("google");
-  expect(location.searchParams.get("redirect_to")).toBe(
-    origin + "/auth/callback",
+async function login(mode = "login", source = origin) {
+  const { POST } = await import("../app/auth/password/route");
+  return POST(
+    new Request(origin + "/auth/password", {
+      method: "POST",
+      headers: { origin: source, "content-type": "application/json" },
+      body: JSON.stringify({
+        mode,
+        email: "qa@example.invalid",
+        password: "only-a-test-fixture",
+        token: "123456",
+      }),
+    }),
   );
-  expect(location.searchParams.get("code_challenge_method")).toBe("s256");
-  const { GET } = await import("../app/auth/callback/route");
-  return GET(new Request(origin + "/auth/callback?" + query));
 }
 
 async function command(op: string) {
@@ -82,17 +86,29 @@ async function command(op: string) {
   );
 }
 
-it("cancellation skips token exchange and never echoes OAuth details", async () => {
-  const result = await login("error=cancelled&code=private");
-  expect(result.headers.get("location")).toBe(origin + "/?error=google");
-  expect(result.headers.get("referrer-policy")).toBe("no-referrer");
+it("rejects foreign forms and unknown modes before contacting Auth", async () => {
+  expect((await login("login", "https://other.invalid")).status).toBe(403);
+  expect((await login("oauth")).status).toBe(400);
   expect(remote).not.toHaveBeenCalled();
 });
-
+it("requests a recovery code without setting session cookies", async () => {
+  remote.mockImplementationOnce(async () => Response.json({}));
+  expect((await login("forgot")).status).toBe(202);
+  expect(String(remote.mock.calls[0][0])).toContain("/recover");
+  expect(writes).not.toHaveBeenCalled();
+});
+it("denies invalid credentials without forwarding tokens", async () => {
+  remote.mockImplementationOnce(async () =>
+    Response.json({ message: "invalid" }, { status: 400 }),
+  );
+  expect((await login()).status).toBe(401);
+  expect(remote).toHaveBeenCalledTimes(1);
+  expect(writes).not.toHaveBeenCalled();
+});
 it.each(["logout", "erase"])(
   "clears only project cookies after %s without a second logout",
   async (op) => {
-    expect((await login()).headers.get("location")).toBe(origin + "/panel");
+    expect((await login()).status).toBe(200);
     expect(jar.has(key + ".1")).toBe(true);
     expect(writes).toHaveBeenCalledWith(
       key + ".0",
@@ -124,7 +140,7 @@ it.each(["timeout", "mismatch"])(
         return Response.json({ uid: "different" });
       });
     const result = await login();
-    expect(result.headers.get("location")).toBe(origin + "/?error=google");
+    expect(result.ok).toBe(false);
     expect([...jar.keys()]).toEqual(["sb-other-auth-token"]);
     expect(
       remote.mock.calls.some(([url]) =>
@@ -133,3 +149,33 @@ it.each(["timeout", "mismatch"])(
     ).toBe(true);
   },
 );
+
+it("registers without creating a ledger session", async () => {
+  remote.mockImplementationOnce(async () => Response.json(user));
+  expect((await login("register")).status).toBe(202);
+  expect(String(remote.mock.calls[0][0])).toContain("/signup");
+  expect(writes).not.toHaveBeenCalled();
+});
+
+it.each(["reset", "confirm"])("verifies %s in isolation", async (mode) => {
+  remote.mockImplementationOnce(async () =>
+    Response.json({
+      access_token: "test",
+      refresh_token: "fixture",
+      expires_in: 3600,
+      token_type: "bearer",
+      user,
+    }),
+  );
+  if (mode === "reset")
+    remote.mockImplementationOnce(async () => Response.json(user));
+  remote.mockImplementationOnce(
+    async () => new Response(null, { status: 204 }),
+  );
+  expect((await login(mode)).status).toBe(200);
+  expect(String(remote.mock.calls[0][0])).toContain("/verify");
+  expect(
+    remote.mock.calls.some(([url]) => String(url).endsWith("/session")),
+  ).toBe(false);
+  expect(writes).not.toHaveBeenCalled();
+});

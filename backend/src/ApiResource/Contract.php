@@ -17,7 +17,7 @@ final readonly class Contract implements OpenApiFactoryInterface
     {
         $api = ($this->inner)($context);
         $auth = new ArrayObject([
-            'GoogleSession' => new SecurityScheme(type:'http', scheme:'bearer', bearerFormat:'Supabase JWT'),
+            'PasswordSession' => new SecurityScheme(type:'http', scheme:'bearer', bearerFormat:'Supabase JWT'),
             'Scheduler' => new SecurityScheme(type:'http', scheme:'bearer')
         ]);
         $api = $api->withComponents($api->getComponents()->withSecuritySchemes($auth));
@@ -67,7 +67,7 @@ final readonly class Contract implements OpenApiFactoryInterface
                 foreach ([400 => 'Invalid input',401 => 'Invalid session',403 => 'Forbidden',409 => 'Conflict',413 => 'Too large',429 => 'Throttled',503 => 'Unavailable'] as $code => $msg) {
                     $responses[$code] = new Response($msg);
                 }
-                $security = $path === '/cron' ? 'Scheduler' : 'GoogleSession';
+                $security = $path === '/cron' ? 'Scheduler' : 'PasswordSession';
                 $item = $item->{'with'.$verb}($op->withParameters($params)->withSecurity([[$security => []]])->withRequestBody($body)->withResponses($responses));
             }
             $api->getPaths()->addPath($path,$item);

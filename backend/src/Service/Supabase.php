@@ -52,9 +52,8 @@ final readonly class Supabase
             ($claims['iss'] ?? null) !== rtrim(getenv('SUPABASE_URL'), '/').'/auth/v1' ||
             ($claims['aud'] ?? null) !== 'authenticated' || ($claims['role'] ?? null) !== 'authenticated' ||
             ($claims['exp'] ?? 0) <= time() || empty($user['email_confirmed_at']) ||
-            ($user['app_metadata']['provider'] ?? null) !== 'google' ||
-            ($user['app_metadata']['providers'] ?? []) !== ['google'] ||
-            !in_array('oauth', array_column($claims['amr'] ?? [], 'method'), true)) {
+            !empty($user['is_anonymous']) ||
+            !in_array('password', array_column($claims['amr'] ?? [], 'method'), true)) {
             throw new Problem(401);
         }
         $row = $this->db->one('select * from sc.verify_session(?,?)', [$uid,$session]);
