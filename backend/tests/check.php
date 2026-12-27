@@ -102,7 +102,15 @@ $root = new PDO($dsn, getenv('PGUSER'), getenv('PGPASSWORD'));
 $root->query('select 1 from auth.sessions limit 1');
 $db = $c->get(Database::class);
 $pdo = new PDO($dsn, getenv('PGUSER'), getenv('PGPASSWORD'));
+$guard = new ReflectionMethod(Database::class, 'assertRuntime');
+try {
+    $guard->invoke(null, $root);
+    throw new RuntimeException('Privileged database role accepted');
+} catch (Problem $e) {
+    check($e->getCode() === 503, 'reject privileged connection');
+}
 $pdo->exec('set session authorization subly_runtime');
+$guard->invoke(null, $pdo);
 (new ReflectionProperty(Database::class, 'pdo'))->setValue($db, $pdo);
 check($db->one('select current_user u')['u'] === 'subly_runtime', 'restricted connection');
 try {
@@ -155,7 +163,15 @@ try {
     $requestTokens[$b]['app_metadata']['provider'] = 'email';
     requestApi('GET', '/session', 401, $b);
     $requestTokens[$b]['app_metadata']['provider'] = 'google';
-    check(true, 'origin, identity, provider and role rejected');
+    $requestTokens[$b]['app_metadata']['providers'][] = 'email';
+    requestApi('GET', '/session', 401, $b);
+    $requestTokens[$b]['app_metadata']['providers'] = ['google'];
+    $root->prepare("update auth.sessions set not_after = now() - interval '1 second' where id=?")->execute([$sid]);
+    requestApi('GET', '/session', 401, $a);
+    $root->prepare('update auth.sessions set not_after=null, user_id=? where id=?')->execute([$other,$sid]);
+    requestApi('GET', '/data', 401, $a);
+    $root->prepare('update auth.sessions set user_id=? where id=?')->execute([$uid,$sid]);
+    check(true, 'origin, identity, linked providers, expired or foreign session and role rejected');
     $id = uuid();
     $day = gmdate('Y-m-d');
     $s = ['name' => 'Example','price' => '120','currency' => 'EUR','period' => 'year','start' => $day,'next' => $day,'state' => 'active','id' => $id];

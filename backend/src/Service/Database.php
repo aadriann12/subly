@@ -27,13 +27,31 @@ final class Database
             substr($url['path'], 1),
             getenv('PGSSLROOTCERT') ?: '/etc/ssl/certs/ca-certificates.crt'
         );
-        $this->pdo = new PDO(
+        $connection = new PDO(
             $dsn,
             rawurldecode($url['user']),
             rawurldecode($url['pass']),
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false, PDO::PGSQL_ATTR_DISABLE_PREPARES => true]
         );
-        return $this->pdo;
+        self::assertRuntime($connection);
+        return $this->pdo = $connection;
+    }
+
+    private static function assertRuntime(PDO $connection): void
+    {
+        // Check the actual pool identity before caching or using the connection.
+        $ok = $connection->query("select exists (
+            select from pg_catalog.pg_roles r, pg_catalog.pg_roles a
+            where current_user = 'subly_runtime' and session_user = current_user
+              and r.rolname = current_user and r.rolcanlogin and not r.rolinherit
+              and not r.rolsuper and not r.rolbypassrls and not r.rolcreaterole
+              and not r.rolcreatedb and not r.rolreplication
+              and a.rolname = 'authenticated' and not a.rolsuper and not a.rolbypassrls
+              and pg_catalog.pg_has_role(r.oid,a.oid,case when pg_catalog.current_setting('server_version_num')::int >= 160000 then 'SET' else 'MEMBER' end)
+        )")->fetchColumn();
+        if (!$ok) {
+            throw new Problem(503);
+        }
     }
 
     public function transaction(callable $fn, bool $snapshot = false): mixed
