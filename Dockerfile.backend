@@ -1,0 +1,45 @@
+FROM node:24-bookworm-slim AS rules
+WORKDIR /src
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts --no-audit --no-fund
+COPY lib/ lib/
+COPY runtime/tsconfig.json runtime/rules.ts runtime/
+RUN npm run rules
+
+FROM dunglas/frankenphp:1-php8.4-bookworm AS base
+WORKDIR /app
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+ && install-php-extensions intl zip pdo_pgsql gd mbstring curl \
+ && printf 'display_errors=Off\nexpose_php=Off\npost_max_size=4M\nmax_execution_time=290\n' > "$PHP_INI_DIR/conf.d/subly.ini"
+
+FROM base AS build
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY runtime/composer.json runtime/composer.lock ./
+RUN composer install --no-interaction --no-dev --no-scripts --no-plugins --no-autoloader --prefer-dist
+COPY runtime/config/ config/
+COPY backend/src/Domain/Exception/ /backend/src/Domain/Exception/
+COPY backend/src/Domain/Finance/CivilDate.php /backend/src/Domain/Finance/CivilDate.php
+COPY backend/src/Domain/Finance/MoneyMath.php /backend/src/Domain/Finance/MoneyMath.php
+COPY backend/src/Infrastructure/Storage/AttachmentSanitizer.php /backend/src/Infrastructure/Storage/AttachmentSanitizer.php
+COPY backend/src/Infrastructure/ExchangeRate/EcbXmlParser.php /backend/src/Infrastructure/ExchangeRate/EcbXmlParser.php
+COPY runtime/src/ src/
+COPY runtime/public/ public/
+COPY runtime/bin/console bin/console
+RUN composer dump-autoload --classmap-authoritative --no-dev --no-plugins --no-scripts \
+ && php bin/console cache:clear
+
+FROM base AS api
+COPY --from=build /backend /backend
+COPY --from=build /app /app
+COPY --from=rules /usr/local/bin/node /usr/local/bin/node
+COPY --from=rules /src/runtime/var/rules var/rules
+COPY --from=rules /src/node_modules/decimal.js node_modules/decimal.js
+COPY --from=rules /src/node_modules/zod node_modules/zod
+COPY runtime/Caddyfile /etc/caddy/Caddyfile
+RUN echo '["initial",{}]' | node var/rules/runtime/rules.js | grep -q '"currency":"EUR"' \
+ && setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp \
+ && chown -R www-data:www-data /config/caddy /data/caddy /app/var/cache
+ENV PORT=80 APP_ENV=prod APP_DEBUG=0
+USER www-data
+EXPOSE 80
+CMD ["frankenphp","run","--config","/etc/caddy/Caddyfile"]

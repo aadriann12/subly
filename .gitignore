@@ -12,3 +12,7 @@ playwright-report
 *.key
 *.log
 .envrc
+
+/runtime/vendor/
+/runtime/var/
+/runtime/bin/rules.cjs

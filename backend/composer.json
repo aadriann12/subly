@@ -1,0 +1,79 @@
+{
+    "name": "subly/backend",
+    "description": "Backend didáctico de Subly en Symfony 7.4 LTS y API Platform con PostgreSQL RLS",
+    "type": "project",
+    "license": "proprietary",
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "require": {
+        "php": ">=8.3",
+        "ext-bcmath": "*",
+        "ext-ctype": "*",
+        "ext-fileinfo": "*",
+        "ext-gd": "*",
+        "ext-iconv": "*",
+        "ext-intl": "*",
+        "ext-libxml": "*",
+        "ext-openssl": "*",
+        "ext-pdo_pgsql": "*",
+        "ext-simplexml": "*",
+        "api-platform/symfony": "^4.1 || ^5.0",
+        "brick/math": "^0.12 || ^1.0",
+        "doctrine/dbal": "^4.2",
+        "nelmio/cors-bundle": "^2.5",
+        "phpdocumentor/reflection-docblock": "^5.6 || ^6.0",
+        "phpstan/phpdoc-parser": "^2.0",
+        "symfony/asset": "7.4.*",
+        "symfony/cache": "7.4.*",
+        "symfony/console": "7.4.*",
+        "symfony/dotenv": "7.4.*",
+        "symfony/expression-language": "7.4.*",
+        "symfony/framework-bundle": "7.4.*",
+        "symfony/http-client": "7.4.*",
+        "symfony/lock": "7.4.*",
+        "symfony/monolog-bundle": "^3.10",
+        "symfony/property-access": "7.4.*",
+        "symfony/property-info": "7.4.*",
+        "symfony/rate-limiter": "7.4.*",
+        "symfony/runtime": "7.4.*",
+        "symfony/security-bundle": "7.4.*",
+        "symfony/serializer": "7.4.*",
+        "symfony/twig-bundle": "7.4.*",
+        "symfony/uid": "7.4.*",
+        "symfony/validator": "7.4.*",
+        "symfony/yaml": "7.4.*"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5",
+        "symfony/browser-kit": "7.4.*",
+        "symfony/css-selector": "7.4.*"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "App\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "symfony/runtime": true
+        },
+        "optimize-autoloader": true,
+        "sort-packages": true
+    },
+    "scripts": {
+        "stan": "vendor/bin/phpstan analyse --memory-limit=512M",
+        "test:unit": "vendor/bin/phpunit --testsuite Unit",
+        "test:integration": "sh bin/test-postgres.sh",
+        "lint:symfony": [
+            "php bin/console lint:yaml config",
+            "php bin/console lint:container"
+        ],
+        "openapi:check": "php bin/console api:openapi:export --output=/tmp/subly-openapi.json && rm -f /tmp/subly-openapi.json"
+    }
+}

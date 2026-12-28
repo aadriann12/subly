@@ -1,0 +1,34 @@
+security:
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+
+        docs:
+            pattern: ^/api/(docs|contexts)
+            stateless: true
+            security: false
+
+        health:
+            pattern: ^/api/v1/health$
+            stateless: true
+            security: false
+
+        cron:
+            pattern: ^/api/v1/cron
+            stateless: true
+            custom_authenticators:
+                - App\Security\CronSecretAuthenticator
+
+        api:
+            pattern: ^/api
+            stateless: true
+            custom_authenticators:
+                - App\Security\SupabaseJwtAuthenticator
+
+    access_control:
+        - { path: ^/api/(docs|contexts), roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/health$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/cron, roles: ROLE_CRON }
+        - { path: ^/api/v1/admin, roles: ROLE_ADMIN }
+        - { path: ^/api/v1, roles: ROLE_USER }

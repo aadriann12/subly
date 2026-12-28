@@ -16,7 +16,7 @@ Subly te ayuda a organizar tus suscripciones, consultar los próximos cobros en 
 
 ## Tecnologías
 
-Next.js con App Router, React y TypeScript. La interfaz usa Tailwind CSS y Recharts. El servidor utiliza PostgreSQL y Supabase para la persistencia, la autenticación y el almacenamiento de adjuntos.
+Next.js con App Router, React y TypeScript. La interfaz usa Tailwind CSS y Recharts. Symfony 7.4 y API Platform 5.1 en `runtime/` exponen la API privada desde un contenedor FrankenPHP. PostgreSQL y Supabase aportan persistencia, autenticación y almacenamiento privado. Consulta la [instalación, verificación y reversión del backend](docs/symfony.md).
 
 Consulta [PLAN.md](PLAN.md) para el estado por requisito y [AGENTS.md](AGENTS.md) para las reglas de desarrollo.
 
@@ -36,8 +36,8 @@ Abre [la web](http://localhost:3000) o [el panel temporal](http://localhost:3000
 ## Arquitectura
 
 - Next.js App Router entrega páginas y rutas HTTP. proxy.ts añade CSP por petición y renueva las cookies de acceso. app/private.tsx comprueba la identidad antes de mostrar panel o administración.
-- El navegador solicita el espacio al servidor. POST /api/data recibe acciones tipadas por operación con revisión optimista. El servidor deriva el propietario de Supabase, comprueba el origen y ejecuta SQL parametrizado con pg. La versión de perfil evita escrituras sobre una versión desactualizada.
-- lib/auth.ts abre transacciones y fija identidad y rol locales. sc permanece fuera de la API de datos pública. El servidor necesita privilegios para operaciones específicas de perfil, grupo y tareas. Las operaciones financieras de usuario pasan por authenticated y RLS. El administrador de la aplicación no obtiene acceso financiero general por ser administrador.
+- El navegador solicita el espacio al servidor. POST /api/data recibe acciones tipadas por operación con revisión optimista. El adaptador SSR reenvía la sesión y la API valida la identidad en Supabase, comprueba el origen y ejecuta SQL parametrizado con PDO. La versión de perfil evita escrituras sobre una versión desactualizada.
+- runtime/src/Service/Database.php abre transacciones y fija identidad y rol locales. sc permanece fuera de la API de datos pública. El servidor necesita privilegios para operaciones específicas de perfil, grupo y tareas. Las operaciones financieras de usuario pasan por authenticated y RLS. El administrador de la aplicación no obtiene acceso financiero general por ser administrador.
 - lib/model.ts concentra validación, equivalencias y recurrencias. Las fechas son civiles. El equivalente de intervalos diarios usa 365 días y el de intervalos mensuales 12 meses. La tasa se expresa en unidades de cada divisa por EUR. Las previsiones se calculan con las condiciones vigentes. Los pagos conservan importe y tasa propios. Un cambio de configuración no confirma un cobro.
 - lib/insights.ts genera recomendaciones y alertas. Las cifras de ahorro son escenarios. Los grupos registran repartos y aportaciones, sin movimientos de dinero. El coste individual de una suscripción puede introducirse manualmente.
 - Los CSV bancarios se analizan en cliente. La detección actual requiere nombre, importe y separación de 26 a 33 días entre los dos últimos movimientos. Selecciona solo servicios revisados. La copia JSON restaura el libro privado. No incluye binarios, credenciales ni membresías de grupos. La salida PDF emplea el diálogo de impresión del navegador.
@@ -63,11 +63,13 @@ El simulador compara las facturas recurrentes completas a coste constante. No in
 
 ## Configuración privada
 
-Crea .env.local a partir de .env.example solo en tu entorno. No sustituyas secretos existentes. Reinicia Next tras modificar variables. Nunca uses una clave de servicio en variables NEXT_PUBLIC.
+Crea .env.local para Next a partir de .env.example solo en tu entorno. Configura el proceso PHP por separado siguiendo la [guía del backend](docs/symfony.md). No sustituyas secretos existentes. Reinicia Next tras modificar variables. Nunca uses una clave de servicio en variables NEXT_PUBLIC.
 
 | Variable | Contenido |
 | --- | --- |
 | APP_URL | Origen exacto sin barra final. En local http://localhost:3000. En el entorno remoto HTTPS |
+| SUBLY_API_URL | URL interna de Symfony. Vercel la inyecta en Next mediante un enlace privado |
+| PGSSLROOTCERT | Ruta opcional de la CA de PostgreSQL en el contenedor |
 | SUPABASE_URL | URL del proyecto Supabase |
 | SUPABASE_PUBLISHABLE_KEY | Clave publicable del proyecto para el cliente SSR |
 | SUPABASE_SERVICE_ROLE_KEY | Clave privilegiada solo en servidor para Storage y eliminación de cuenta |
@@ -80,8 +82,8 @@ Crea .env.local a partir de .env.example solo en tu entorno. No sustituyas secre
 
 ## Supabase y Google
 
-1. Crea un proyecto de pruebas en una región adecuada. Conserva una copia antes de aplicar cambios. Ejecuta con SQL Editor o psql, en orden, [001](sql/001.sql), [002](sql/002.sql), [003](sql/003.sql) y [004](sql/004.sql). Se requiere un proyecto limpio con auth.users, auth.uid, rol authenticated y Storage. 001 crea sc. 002 carga el catálogo. 003 crea el bucket privado receipts. 004 añade limpieza de objetos, índices y perfil automático. No ejecutar los scripts de tests en Supabase.
-2. Mantén sc fuera de los esquemas expuestos. Verifica los privilegios de la conexión del servidor y los privilegios efectivos de authenticated, anon y del propietario de las tablas. La conexión de tareas y gestión necesita acceso a sc para el trabajo privilegiado y capacidad de asumir authenticated en transacción. No uses la cuenta maestra como solución permanente. Validar estos permisos en staging es obligatorio.
+1. Utiliza el proyecto de pruebas autorizado de Subly. Estas instrucciones de inicialización solo sirven para una instancia vacía. Conserva una copia antes de aplicar cambios. Ejecuta con SQL Editor o psql, en orden, [001](sql/001.sql), [002](sql/002.sql), [003](sql/003.sql) y [004](sql/004.sql). Se requiere un proyecto limpio con auth.users, auth.uid, rol authenticated y Storage. 001 crea sc. 002 carga el catálogo. 003 crea el bucket privado receipts. 004 añade limpieza de objetos, índices y perfil automático. No ejecutar los scripts de tests en Supabase.
+2. Revisa y aplica manualmente [005](sql/005.sql) tras una copia y prueba aislada según la [guía de activación](docs/symfony.md). Mantén sc fuera de los esquemas expuestos. Verifica los privilegios de la conexión del servidor y los privilegios efectivos de authenticated, anon y del propietario de las tablas. La conexión de tareas y gestión necesita acceso a sc para el trabajo privilegiado y capacidad de asumir authenticated en transacción. No uses la cuenta maestra como solución permanente. Validar estos permisos en staging es obligatorio.
 3. En Google Cloud crea un cliente OAuth de tipo web. Usa el callback que muestra Supabase para el proveedor Google, normalmente https://PROJECT_REF.supabase.co/auth/v1/callback. Configura únicamente identidad, correo y perfil. Configura identificador y secreto en Supabase Auth. Deshabilita correo con contraseña, acceso anónimo y demás proveedores.
 4. En Supabase configura Site URL con el origen y autoriza exactamente APP_URL/auth/callback por entorno. Google vuelve primero a Supabase. Supabase vuelve a la ruta de Next que intercambia el código PKCE por la sesión. Evita comodines amplios. Sigue la [guía de Google de Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google).
 5. Inicia sesión con dos cuentas de prueba autorizadas. Comprueba perfil inicial, foto, cookies, cierre, permisos negativos, exportación y borrado. Las pruebas locales no validan estos pasos.
@@ -114,9 +116,11 @@ npm run build
 npm run e2e
 ```
 
-Playwright usa Chrome instalado, canal chrome, e inicia el servidor de producción en 127.0.0.1:3198. Ejecutar sin credenciales reales y sin otro proceso que modifique .next. Las capturas son locales en test-results. La prueba de desconexión requiere el build de producción.
+Playwright usa Chrome instalado, canal chrome, o CHROMIUM_PATH para un ejecutable compatible, e inicia el servidor de producción en 127.0.0.1:3198. Ejecutar sin credenciales reales y sin otro proceso que modifique .next. Las capturas son locales en test-results. La prueba de desconexión requiere el build de producción.
 
 ### Integración PostgreSQL aislada
+
+La suite completa actual se ejecuta con `sh runtime/tests/run.sh`. Incluye Symfony, RLS y el contrato Next/API. La receta histórica siguiente prueba solo la línea base de PostgreSQL.
 
 Para ejecutar toda la receta local automáticamente, usa `npm run postgres`. Usa un sistema Unix con initdb, pg_ctl y psql disponibles. Esta receta crea un clúster nuevo con socket privado, sin escucha TCP. El esquema mínimo auth solo existe para probar contratos SQL locales. La migración 003 requiere Storage de Supabase y se valida por separado. Ejecuta en la raíz de la aplicación, nunca en un servidor compartido.
 
@@ -138,7 +142,7 @@ Las aserciones de RLS usan dos propietarios, un administrador, intentos de lectu
 
 La [web pública](https://subly-es.vercel.app) y la [vista temporal](https://subly-es.vercel.app/preview) se publicaron por API en el [proyecto subly](https://vercel.com/adrian-7585/subly). El despliegue es independiente de Git. Los cambios locales no se actualizan automáticamente. APP_URL apunta al dominio público. Quedan pendientes Google, Supabase, correo y push. No introduzcas datos reales en la vista temporal.
 
-Para futuras entregas autorizadas utiliza la carpeta Subly como raíz de Next.js. Fija el runtime de Node probado, instala con npm ci y compila con npm run build. Aísla variables de Preview y Production, bases y callbacks. Valida cookies, permisos, caché, tamaños de carga y límites de función en staging. Antes de habilitar datos reales verifica copias restaurables, observabilidad, presupuesto, política de privacidad, dominio y reversión. Un rollback de aplicación no revierte migraciones. Mantén cambios SQL compatibles y ensaya la recuperación sobre copia.
+La rama de migración define Next y el contenedor de Symfony como servicios en vercel.json. Las Previews se crean por API con la referencia de la rama. Para futuras entregas autorizadas utiliza la raíz del repositorio. Fija el runtime de Node probado, instala con npm ci y compila con npm run build. Aísla variables de Preview y Production, bases y callbacks. Valida cookies, permisos, caché, tamaños de carga y límites de función en staging. Antes de habilitar datos reales verifica copias restaurables, observabilidad, presupuesto, política de privacidad, dominio y reversión. Un rollback de aplicación no revierte migraciones. Mantén cambios SQL compatibles y ensaya la recuperación sobre copia.
 
 ## Costes de referencia
 

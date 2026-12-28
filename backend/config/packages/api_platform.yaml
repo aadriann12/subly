@@ -1,0 +1,43 @@
+api_platform:
+    title: 'Subly API (Symfony + API Platform)'
+    description: 'API backend de Subly para gestionar suscripciones, caja confirmada, presupuestos, recomendaciones explicables, simulaciones y grupos compartidos sobre PostgreSQL con RLS.'
+    version: '1.0.0'
+    show_webby: false
+    enable_swagger: true
+    enable_swagger_ui: true
+    enable_docs: true
+    use_symfony_listeners: true
+    mapping:
+        paths: ['%kernel.project_dir%/src/ApiResource']
+    formats:
+        json: ['application/json']
+        jsonld: ['application/ld+json']
+    patch_formats:
+        json: ['application/json']
+        jsonmerge: ['application/merge-patch+json']
+    error_formats:
+        jsonproblem: ['application/problem+json']
+    defaults:
+        stateless: true
+        pagination_enabled: false
+        cache_headers:
+            vary: ['Authorization', 'Origin']
+            public: false
+            max_age: 0
+            shared_max_age: 0
+    swagger:
+        versions: [3]
+        persist_authorization: false
+        http_auth:
+            BearerJWT:
+                scheme: bearer
+                bearerFormat: JWT
+            CronBearer:
+                scheme: bearer
+                bearerFormat: Secret
+    exception_to_status:
+        App\Domain\Exception\DomainForbiddenException: 403
+        App\Domain\Exception\DomainConflictException: 409
+        App\Domain\Exception\DomainValidationException: 422
+        App\Domain\Exception\MissingExchangeRateException: 422
+        Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException: 429
