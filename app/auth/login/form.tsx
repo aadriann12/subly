@@ -8,10 +8,12 @@ export default function Login({
   available,
   english,
   expired,
+  googleError,
 }: {
   available: boolean;
   english: boolean;
   expired: boolean;
+  googleError: boolean;
 }) {
   const [mode, setMode] = useState<Mode>("login"),
     [shown, show] = useState(false),
@@ -35,6 +37,29 @@ export default function Login({
     show(false);
     fail("");
     notify("");
+  }
+  async function google() {
+    if (!available || busy) return;
+    wait(true);
+    fail("");
+    try {
+      const response = await fetch("/auth/google", {
+        method: "POST",
+        cache: "no-store",
+        redirect: "error",
+      });
+      if (!response.ok) throw Error();
+      const { url } = await response.json();
+      location.assign(url);
+    } catch {
+      wait(false);
+      fail(
+        t(
+          "No se pudo conectar con Google. Vuelve a intentarlo.",
+          "Could not connect to Google. Try again.",
+        ),
+      );
+    }
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -157,8 +182,8 @@ export default function Login({
                     "Confirm your email to save your subscriptions.",
                   )
                 : t(
-                    "Accede a tus suscripciones con tu correo y contraseña.",
-                    "Access your subscriptions with email and password.",
+                    "Accede con Google o con tu correo y contraseña.",
+                    "Sign in with Google or your email and password.",
                   )}
         </p>
         {!available ? (
@@ -173,6 +198,30 @@ export default function Login({
             {t("Vuelve a iniciar sesión.", "Please sign in again.")}
           </p>
         ) : null}
+        {mode === "login" && (
+          <>
+            {googleError && available && (
+              <p role="alert">
+                {t(
+                  "No se pudo completar el acceso con Google. Vuelve a intentarlo o usa tu correo.",
+                  "Google sign-in failed. Try again or use email.",
+                )}
+              </p>
+            )}
+
+            <button
+              type="button"
+              onClick={google}
+              className="btn"
+              disabled={!available || busy}
+            >
+              {t("Continuar con Google", "Continue with Google")}
+            </button>
+            <small style={{ textAlign: "center" }}>
+              {t("o usa tu correo", "or use email")}
+            </small>
+          </>
+        )}
         <form
           key={mode}
           method="post"

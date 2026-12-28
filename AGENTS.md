@@ -10,7 +10,7 @@ Antes de tocar código, lee PLAN.md y README.md, identifica los módulos implica
 
 ## Límites de producto
 
-- Correo y contraseña mediante Supabase Auth con correo confirmado. Sin almacenamiento propio de contraseñas, registro paralelo, usuarios de demostración en producción ni mecanismos para saltarse la sesión.
+- Google o correo y contraseña mediante Supabase Auth con correo confirmado. Sin almacenamiento propio de contraseñas, registro paralelo, usuarios de demostración en producción ni mecanismos para saltarse la sesión.
 - Ningún cobro, transferencia, conexión bancaria, cancelación externa o integración de pago real. Free, Premium y Family están abiertos en esta etapa. No activar Stripe ni límites comerciales.
 - No atribuir precios a marcas, inventar uso, testimonios, resultados, clientes o ahorro. Las recomendaciones son sugerencias explicables. Los escenarios no cambian datos hasta la confirmación expresa.
 - No publicar, enviar invitaciones o correos reales, manipular cuentas reales ni ejecutar migraciones remotas sin autorización. No editar archivos de secretos del usuario. Mantén .env.example solo con nombres y valores públicos de desarrollo.

@@ -48,12 +48,18 @@ final readonly class Supabase
         $claims = json_decode(base64_decode(strtr($m[2], '-_', '+/'), true) ?: '', true);
         $uid = $user['id'] ?? '';
         $session = $claims['session_id'] ?? '';
+        $methods = is_array($claims['amr'] ?? null) ? array_column($claims['amr'], 'method') : [];
+        $providers = $user['app_metadata']['providers'] ?? [];
+        // Linked email accounts may retain email as their primary provider.
+        $google = in_array('oauth', $methods, true) && is_array($providers)
+            && in_array('google', $providers, true) && !array_diff($providers, ['email','google'])
+            && in_array('google', array_column($user['identities'] ?? [], 'provider'), true);
         if (!self::uuid($uid) || !self::uuid($session) || ($claims['sub'] ?? null) !== $uid ||
             ($claims['iss'] ?? null) !== rtrim(getenv('SUPABASE_URL'), '/').'/auth/v1' ||
             ($claims['aud'] ?? null) !== 'authenticated' || ($claims['role'] ?? null) !== 'authenticated' ||
             ($claims['exp'] ?? 0) <= time() || empty($user['email_confirmed_at']) ||
             !empty($user['is_anonymous']) ||
-            !in_array('password', array_column($claims['amr'] ?? [], 'method'), true)) {
+            (!$google && !in_array('password', $methods, true))) {
             throw new Problem(401);
         }
         $row = $this->db->one('select * from sc.verify_session(?,?)', [$uid,$session]);

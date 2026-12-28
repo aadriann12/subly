@@ -80,12 +80,12 @@ Crea .env.local para Next a partir de .env.example solo en tu entorno. Configura
 | VAPID_CONTACT | Dirección mailto del operador para Web Push |
 | NEXT_PUBLIC_CONTACT | Correo público de contacto del producto |
 
-## Supabase y acceso con contraseña
+## Supabase y acceso con Google o contraseña
 
 1. Utiliza el proyecto de pruebas autorizado de Subly. Estas instrucciones de inicialización solo sirven para una instancia vacía. Conserva una copia antes de aplicar cambios. Ejecuta con SQL Editor o psql, en orden, [001](sql/001.sql), [002](sql/002.sql), [003](sql/003.sql) y [004](sql/004.sql). Se requiere un proyecto limpio con auth.users, auth.uid, rol authenticated y Storage. 001 crea sc. 002 carga el catálogo. 003 crea el bucket privado receipts. 004 añade limpieza de objetos, índices y perfil automático. No ejecutar los scripts de tests en Supabase.
 2. Revisa y aplica manualmente [005](sql/005.sql) tras una copia y prueba aislada según la [guía de activación](docs/symfony.md). Mantén sc fuera de los esquemas expuestos. Verifica los privilegios de la conexión del servidor y los privilegios efectivos de authenticated, anon y del propietario de las tablas. La conexión de tareas y gestión necesita acceso a sc para el trabajo privilegiado y capacidad de asumir authenticated en transacción. No uses la cuenta maestra como solución permanente. Validar estos permisos en staging es obligatorio.
 3. En el proyecto exclusivo de Subly, revisa [006](sql/006.sql) y ejecútalo manualmente después de 005. Conserva los UUID y crea los perfiles de correo que falten. Verifica antes qué cuentas contiene Auth.
-4. Activa Email, confirmación de correo y registro en Supabase Auth. Configura los códigos en las plantillas según la [guía](docs/symfony.md). El acceso es por contraseña. Si usabas Google, solicita un código desde «¿Olvidaste la contraseña?» con ese mismo correo. No crees una cuenta duplicada.
+4. Activa Email, confirmación de correo y registro en Supabase Auth. Configura los códigos en las plantillas según la [guía](docs/symfony.md). Configura también Google según la [guía de acceso](docs/symfony.md#google-y-correo-en-subly). No crees una cuenta duplicada.
 5. Con dos cuentas autorizadas comprueba alta, confirmación, recuperación, acceso, cookies, cierre, permisos negativos, exportación y borrado. Las pruebas locales no validan los proveedores alojados.
 
 ### Primer administrador

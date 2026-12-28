@@ -11,7 +11,8 @@ export default async function Page({
     <Login
       available={configured}
       english={params.lang === "en"}
-      expired={!!params.error}
+      expired={params.error === "session"}
+      googleError={params.error === "google"}
     />
   );
 }

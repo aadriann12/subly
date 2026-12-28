@@ -16,7 +16,9 @@ for (const width of [320, 1440])
     const email = page.locator("input[name=email]");
     const password = page.locator("input[name=password]");
     const confirm = page.locator("input[name=confirmPassword]");
-    const submit = page.locator("button[type=submit]");
+    const submit = page.locator(
+      'form[action="/auth/password"] button[type=submit]',
+    );
     await email.fill("fixture@example.invalid");
     await password.fill("only-a-test-fixture");
     await submit.click();
@@ -52,3 +54,34 @@ for (const width of [320, 1440])
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width);
   });
+
+test("Google starts PKCE from login and handles cancellation", async ({
+  page,
+  context,
+}) => {
+  await page.route(
+    "https://fixture.supabase.invalid/auth/v1/authorize**",
+    (route) =>
+      route.fulfill({ contentType: "text/html", body: "OAuth fixture" }),
+  );
+  await page.goto("/auth/login");
+  await page.getByRole("button", { name: "Continuar con Google" }).click();
+  await page.waitForURL(
+    "https://fixture.supabase.invalid/auth/v1/authorize**",
+    { timeout: 8000 },
+  );
+  const params = new URL(page.url()).searchParams;
+  expect(params.get("provider")).toBe("google");
+  expect(params.get("redirect_to")).toBe("http://127.0.0.1:3199/auth/callback");
+  expect(params.get("code_challenge_method")?.toLowerCase()).toBe("s256");
+  expect(
+    (await context.cookies()).some(
+      (c) =>
+        c.name.includes("code-verifier") && c.httpOnly && c.sameSite === "Lax",
+    ),
+  ).toBe(true);
+  await page.goto("/auth/callback?error=access_denied");
+  await expect(
+    page.getByText("No se pudo completar", { exact: false }),
+  ).toBeVisible();
+});

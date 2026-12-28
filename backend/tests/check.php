@@ -170,12 +170,22 @@ try {
         $requestTokens[$invalid] = $requestTokens[$b];
         requestApi('GET', '/session', 401, $invalid);
     }
+    $claims['amr'] = [['method'=>'oauth']];
+    $oauth = 'fixture.'.rtrim(strtr(base64_encode(json_encode($claims)), '+/', '-_'), '=').'.fixture';
+    $requestTokens[$oauth]['app_metadata']['providers'] = ['email','google'];
+    requestApi('GET', '/session', 401, $oauth);
+    $requestTokens[$oauth]['identities'] = [['provider'=>'google']];
+    check(requestApi('GET', '/session', 200, $oauth)['uid'] === $other, 'Google linked to email');
+    $requestTokens[$oauth]['app_metadata'] = ['provider'=>'google','providers'=>['google']];
+    requestApi('GET', '/session', 200, $oauth);
+    $requestTokens[$oauth]['app_metadata']['providers'][] = 'github';
+    requestApi('GET', '/session', 401, $oauth);
     $root->prepare("update auth.sessions set not_after = now() - interval '1 second' where id=?")->execute([$sid]);
     requestApi('GET', '/session', 401, $a);
     $root->prepare('update auth.sessions set not_after=null, user_id=? where id=?')->execute([$other,$sid]);
     requestApi('GET', '/data', 401, $a);
     $root->prepare('update auth.sessions set user_id=? where id=?')->execute([$uid,$sid]);
-    check(true, 'origin, identity, non-password methods, expired or foreign session and role rejected');
+    check(true, 'origin, identity, unsupported methods, expired or foreign session and role rejected');
     $id = uuid();
     $day = gmdate('Y-m-d');
     $s = ['name' => 'Example','price' => '120','currency' => 'EUR','period' => 'year','start' => $day,'next' => $day,'state' => 'active','id' => $id];

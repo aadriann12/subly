@@ -6,6 +6,13 @@ export const origin =
   (process.env.VERCEL_URL
     ? "https://" + process.env.VERCEL_URL
     : "http://localhost:3000");
+// Next can reconstruct req.url with an internal host behind its proxy.
+// Never derive a redirect destination from an incoming host header.
+export function matchesAppHost(req: Request) {
+  return (
+    (req.headers.get("host") ?? new URL(req.url).host) === new URL(origin).host
+  );
+}
 export const configured = !!(
   validAuthOrigin(process.env.SUPABASE_URL) &&
   process.env.SUPABASE_PUBLISHABLE_KEY &&

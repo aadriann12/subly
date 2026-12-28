@@ -225,3 +225,74 @@ it("warns when password changed but other sessions could not be revoked", async 
   expect(String(remote.mock.calls[2][0])).toContain("/logout?scope=global");
   expect(writes).not.toHaveBeenCalled();
 });
+
+async function googleLogin(query = "code=test") {
+  const { POST } = await import("../app/auth/google/route");
+  const response = await POST(
+    new Request(origin + "/auth/google", {
+      method: "POST",
+      headers: { origin },
+    }),
+  );
+  const url = new URL((await response.json()).url);
+  expect(url.searchParams.get("provider")).toBe("google");
+  expect(url.searchParams.get("redirect_to")).toBe(origin + "/auth/callback");
+  expect(url.searchParams.get("code_challenge_method")).toBe("s256");
+  const { GET } = await import("../app/auth/callback/route");
+  return GET(new Request(origin + "/auth/callback?" + query));
+}
+it("rejects foreign OAuth starts", async () => {
+  const { POST } = await import("../app/auth/google/route");
+  expect(
+    (
+      await POST(
+        new Request(origin + "/auth/google", {
+          method: "POST",
+          headers: { origin: "https://other.invalid" },
+        }),
+      )
+    ).status,
+  ).toBe(403);
+  expect(writes).not.toHaveBeenCalled();
+});
+it.each([
+  "error=cancelled&code=private",
+  "code=a&code=b",
+  "error_description=private&code=a",
+])("does not exchange invalid callbacks %s", async (query) => {
+  const result = await googleLogin(query);
+  expect(result.headers.get("location")).toBe(
+    origin + "/auth/login?error=google",
+  );
+  expect(result.headers.get("referrer-policy")).toBe("no-referrer");
+  expect(remote).not.toHaveBeenCalled();
+});
+it("verifies the Google session before redirecting to the fixed dashboard", async () => {
+  const result = await googleLogin("code=test&next=https://other.invalid");
+  expect(result.headers.get("location")).toBe(origin + "/panel");
+  expect(
+    remote.mock.calls.some(([url]) => String(url).endsWith("/session")),
+  ).toBe(true);
+  expect(jar.has(key + ".1")).toBe(true);
+});
+it("removes Google session cookies if Symfony rejects the owner", async () => {
+  remote
+    .mockImplementationOnce(remote.getMockImplementation()!)
+    .mockImplementationOnce(async () => Response.json({ uid: "different" }));
+  const result = await googleLogin();
+  expect(result.headers.get("location")).toBe(
+    origin + "/auth/login?error=google",
+  );
+  expect([...jar.keys()]).toEqual(["sb-other-auth-token"]);
+});
+
+it("validates the public host even when Next uses a private address", async () => {
+  const { POST } = await import("../app/auth/google/route");
+  const request = (host: string) =>
+    new Request("http://localhost:3000/auth/google", {
+      method: "POST",
+      headers: { origin, host },
+    });
+  expect((await POST(request("wrong.invalid"))).status).toBe(403);
+  expect((await POST(request("app.invalid"))).status).toBe(200);
+});
