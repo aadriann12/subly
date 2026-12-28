@@ -176,4 +176,18 @@ Se añadió `backend/` como proyecto PHP 8.3 independiente sobre el mismo esquem
 
 Se corrigieron durante la verificación: `RoundingMode::HalfUp` (`brick/math` 1.0), `CAST(:ids AS uuid[])` / `CAST(:paths AS text[])`, tipado explícito `ParameterType::BOOLEAN`/`INTEGER` en DBAL, `denormalizationContext: ['api_platform_input_class' => self::class]` para aceptar UUIDs generados por cliente en API Platform 5, `patch_formats` con `application/json`, ordenación `ORDER BY (data->>'date') DESC` en `sc.notifications`, `priority: 10` en rutas de exportación CSV/ICS y `DATABASE_URL` con placeholder `localhost` para sockets Unix. **Primera acción reproducible para continuar**: desde `backend/`, ejecutar `composer install && composer stan && composer test:unit && composer test:integration` y practicar los 4 ejercicios de `backend/docs/GUIA_APRENDIZAJE.md` (o configurar `.env.local` contra un proyecto Supabase de pruebas autorizado).
 
+#### Revalidación de la aplicación original Next.js en `feat/symfony-api-platform-backend` (28/12/2026)
+
+Con Node `v22.23.5`, Chrome y PostgreSQL `16.16` (sin credenciales externas):
+
+| Verificación (raíz Next.js) | Resultado observado | Límite |
+| --- | --- | --- |
+| `npm ci` | Correcto (474 paquetes añadidos, 0 vulnerabilidades) | `package-lock.json` sin cambios |
+| `npm run lint` | Correcto | ESLint sobre `app lib tests proxy.ts` |
+| `npm run types` | Correcto | `tsc --noEmit` sin errores |
+| `npm test` | 44 pruebas unitarias correctas (`tests/unit.test.ts`, 811 ms) | XML BCE de prueba, sin red real |
+| `npm run build` | Correcto (Next.js 16.5.3 webpack, 8 páginas estáticas y rutas dinámicas) | Build local sin secretos |
+| `npm run e2e` | 10 pruebas Playwright correctas en Chrome (18,8 s) | 1440, 390 y 320 px; revisadas `landing1440.png`, `dashboard1440.png`, `dashboard320.png` y `scenario320.png` |
+| `PATH="/usr/lib/postgresql/16/bin:$PATH" npm run postgres` | `tests/rls.sql` y 2 integraciones `tests/db.test.ts` correctas (520 ms) | PostgreSQL 16.16 aislado por socket Unix; sin Auth alojado ni Storage `003.sql` |
+
 **Criterio de cierre** — Una tarea pasa a terminada cuando el comportamiento es reproducible, sus pruebas pasan, los errores son comprensibles, la privacidad se mantiene y el resultado se documenta. Las fases con proveedores externos requieren evidencia del entorno correspondiente. Un build correcto no autoriza el lanzamiento.
