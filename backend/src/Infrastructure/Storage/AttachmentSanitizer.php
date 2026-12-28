@@ -40,8 +40,12 @@ final class AttachmentSanitizer
 
         $isPdf = str_starts_with($bytes, '%PDF-');
         if (!$logo && $isPdf) {
+            if (!str_contains(substr($bytes, -1024), '%%EOF')) {
+                throw new DomainConflictException('PDF incompleto.');
+            }
+            $decoded = preg_replace_callback('/#([0-9a-f]{2})/i', static fn (array $m): string => chr(hexdec($m[1])), $bytes);
             foreach (self::PDF_FORBIDDEN_TOKENS as $token) {
-                if (preg_match('/'.preg_quote($token, '/').'(?![A-Za-z])/', $bytes) === 1) {
+                if (preg_match('/'.preg_quote($token, '/').'(?![A-Za-z])/', $decoded ?? $bytes) !== 0) {
                     throw new DomainConflictException('El PDF contiene acciones activas no permitidas por seguridad.');
                 }
             }
@@ -76,8 +80,10 @@ final class AttachmentSanitizer
 
         $maxWidth = $logo ? 192 : 1800;
         $target = $image;
-        if ($width > $maxWidth) {
-            $newHeight = max(1, (int) round($height * ($maxWidth / $width)));
+        if (max($width, $height) > $maxWidth) {
+            $scale = $maxWidth / max($width, $height);
+            $maxWidth = max(1, (int) round($width * $scale));
+            $newHeight = max(1, (int) round($height * $scale));
             $resized = imagecreatetruecolor($maxWidth, $newHeight);
             if ($resized === false) {
                 imagedestroy($image);

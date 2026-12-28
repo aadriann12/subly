@@ -191,3 +191,11 @@ Con Node `v22.23.5`, Chrome y PostgreSQL `16.16` (sin credenciales externas):
 | `PATH="/usr/lib/postgresql/16/bin:$PATH" npm run postgres` | `tests/rls.sql` y 2 integraciones `tests/db.test.ts` correctas (520 ms) | PostgreSQL 16.16 aislado por socket Unix; sin Auth alojado ni Storage `003.sql` |
 
 **Criterio de cierre** — Una tarea pasa a terminada cuando el comportamiento es reproducible, sus pruebas pasan, los errores son comprensibles, la privacidad se mantiene y el resultado se documenta. Las fases con proveedores externos requieren evidencia del entorno correspondiente. Un build correcto no autoriza el lanzamiento.
+
+### Integración de API Platform 5.1 en Vercel · 02, P0-A a P0-E
+
+Se parte de 702a16f y se adapta el contrato de 0c4a387 con acceso exclusivo por Google. El servicio privado runtime sustituye al SQL de Next. La guía docs/symfony.md detalla el código compartido, los límites del despliegue y la reversión. No se aplica SQL remoto.
+
+- npm ci, npm run lint, npm run types, npm test (49), npm run build y CHROMIUM_PATH=/usr/bin/chromium npm run e2e (11) correctos. Chrome de marca no estaba instalado. Se revisaron las capturas locales.
+- PHP 8.4 y PostgreSQL 17 aislado. En backend pasaron PHPUnit Unit (30) y bin/test-postgres.sh (12). En runtime, sh runtime/tests/run.sh verificó RLS, dos integraciones, el kernel con Auth y Storage simulados y dos contratos. Se corrigió el día de la prueba de avisos para usar la zona del perfil y se renovó la caché de prueba.
+- npm audit --omit=dev y Composer de runtime sin avisos de vulnerabilidad. En Supabase Subly pasaron los nueve indicadores de docs/check-supabase.sql en lectura. Falta validar con las variables del entorno, Google, el pool TLS, Storage y entregas externas. Primero comprobar /api/health en Vercel y después el flujo de dos cuentas de la guía.

@@ -1,4 +1,4 @@
-import { auth, configured, origin } from "@/lib/auth";
+import { auth, configured, origin } from "../../../lib/auth";
 export async function GET() {
   if (configured) {
     const { data } = await (

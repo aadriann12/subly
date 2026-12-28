@@ -1,0 +1,6 @@
+services:
+  App\Service\Database:
+    public: true
+  Symfony\Contracts\HttpClient\HttpClientInterface:
+    synthetic: true
+    public: true
