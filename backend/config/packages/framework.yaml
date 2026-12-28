@@ -1,0 +1,13 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    http_method_override: false
+    handle_all_throwables: true
+    php_errors:
+        log: true
+    session:
+        enabled: false
+    lock: '%env(LOCK_DSN)%'
+
+when@test:
+    framework:
+        test: true

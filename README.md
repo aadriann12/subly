@@ -20,6 +20,10 @@ Next.js con App Router, React y TypeScript. La interfaz usa Tailwind CSS y Recha
 
 Consulta [PLAN.md](PLAN.md) para el estado por requisito y [AGENTS.md](AGENTS.md) para las reglas de desarrollo.
 
+## Backend alternativo de aprendizaje (Symfony + API Platform)
+
+En la rama `feat/symfony-api-platform-backend`, la carpeta [`backend/`](backend/README.md) implementa un backend independiente en **Symfony 7.4 LTS**, **API Platform 5.1**, **Doctrine DBAL 4** y **PostgreSQL RLS** sobre el mismo esquema privado `sc`, sin modificar la aplicación Next.js de la raíz. Incluye documentación OpenAPI (`/api/docs`), pruebas unitarias e integración aislada sobre PostgreSQL 16 y una [guía de aprendizaje en español](backend/docs/GUIA_APRENDIZAJE.md).
+
 ## Arranque local
 
 Utiliza Node compatible con las versiones fijadas en package-lock.json y npm. La validación local se hizo con Node 26.0.0, Chrome y PostgreSQL 18. Antes de desplegar comprueba también el runtime elegido para Vercel.

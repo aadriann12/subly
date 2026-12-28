@@ -1,0 +1,9 @@
+/vendor/
+/var/
+.env.local
+.env.*.local
+.phpunit.result.cache
+*.pem
+*.key
+*.log
+.DS_Store

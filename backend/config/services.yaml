@@ -1,0 +1,81 @@
+parameters:
+    app.allowed_origins: '%env(APP_ALLOWED_ORIGINS)%'
+    app.enforce_origin: '%env(bool:APP_ENFORCE_ORIGIN)%'
+    app.database_url: '%env(DATABASE_URL)%'
+    app.supabase_url: '%env(SUPABASE_URL)%'
+    app.supabase_publishable_key: '%env(SUPABASE_PUBLISHABLE_KEY)%'
+    app.supabase_service_role_key: '%env(SUPABASE_SERVICE_ROLE_KEY)%'
+    app.cron_secret: '%env(CRON_SECRET)%'
+    app.resend_api_key: '%env(RESEND_API_KEY)%'
+    app.mail_from: '%env(MAIL_FROM)%'
+    app.vapid_public_key: '%env(VAPID_PUBLIC_KEY)%'
+    app.vapid_private_key: '%env(VAPID_PRIVATE_KEY)%'
+    app.vapid_contact: '%env(VAPID_CONTACT)%'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            - '../src/Domain/'
+            - '../src/ApiResource/'
+
+    Doctrine\DBAL\Connection:
+        factory: ['App\Infrastructure\Persistence\ConnectionFactory', 'create']
+        arguments:
+            $databaseUrl: '%app.database_url%'
+
+    App\Infrastructure\Logging\SensitiveDataProcessor:
+        tags:
+            - { name: monolog.processor }
+
+    App\Security\CronSecretAuthenticator:
+        arguments:
+            $cronSecret: '%app.cron_secret%'
+
+    App\Security\EventSubscriber\OriginCheckSubscriber:
+        arguments:
+            $allowedOriginsCsv: '%app.allowed_origins%'
+            $enforceOrigin: '%app.enforce_origin%'
+
+    App\Infrastructure\Auth\HttpSupabaseTokenVerifier:
+        arguments:
+            $supabaseUrl: '%app.supabase_url%'
+            $supabasePublishableKey: '%app.supabase_publishable_key%'
+
+    App\Infrastructure\Auth\SupabaseTokenVerifierInterface: '@App\Infrastructure\Auth\HttpSupabaseTokenVerifier'
+
+    App\Infrastructure\Auth\HttpSupabaseAuthAdmin:
+        arguments:
+            $supabaseUrl: '%app.supabase_url%'
+            $serviceRoleKey: '%app.supabase_service_role_key%'
+
+    App\Infrastructure\Auth\SupabaseAuthAdminInterface: '@App\Infrastructure\Auth\HttpSupabaseAuthAdmin'
+
+    App\Infrastructure\Storage\SupabaseStorageClient:
+        arguments:
+            $supabaseUrl: '%app.supabase_url%'
+            $serviceRoleKey: '%app.supabase_service_role_key%'
+
+    App\Infrastructure\Storage\StorageClientInterface: '@App\Infrastructure\Storage\SupabaseStorageClient'
+
+    App\Infrastructure\ExchangeRate\EcbRatesClientInterface: '@App\Infrastructure\ExchangeRate\HttpEcbRatesClient'
+
+    App\Infrastructure\Notification\ResendEmailSender:
+        arguments:
+            $resendApiKey: '%app.resend_api_key%'
+            $mailFrom: '%app.mail_from%'
+
+    App\Infrastructure\Notification\EmailSenderInterface: '@App\Infrastructure\Notification\ResendEmailSender'
+
+    App\Infrastructure\Notification\WebPushSender:
+        arguments:
+            $vapidPublicKey: '%app.vapid_public_key%'
+            $vapidPrivateKey: '%app.vapid_private_key%'
+            $vapidContact: '%app.vapid_contact%'
+
+    App\Infrastructure\Notification\PushSenderInterface: '@App\Infrastructure\Notification\WebPushSender'

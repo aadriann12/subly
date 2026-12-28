@@ -160,4 +160,20 @@ Con Node 26.0.0 se ejecutaron npm run lint, npm run types, npm test, npm run bui
 
 Se limitaron los cuerpos HTTP durante la lectura y se acotaron los intervalos plurianuales. Se corrigieron el separador del inicio de mes, la importación de web-push, la redirección tardía de rutas privadas, la selección ambigua de la descarga JSON en QA y la propagación de tasas ausentes a los recordatorios. Las pruebas de navegador se volvieron a ejecutar tras los cambios de CSP.
 
+### Backend didáctico Symfony 7.4 + API Platform 5 (`feat/symfony-api-platform-backend`, 28/12/2026)
+
+Se añadió `backend/` como proyecto PHP 8.3 independiente sobre el mismo esquema PostgreSQL `sc` (`sql/001.sql`, `sql/002.sql`, `sql/004.sql`) sin modificar `app/`, `lib/`, `proxy.ts`, `sql/`, `package.json` ni `package-lock.json`. Separa dominio puro (`src/Domain/` sin Symfony ni SQL, con `Brick\Math\BigDecimal` y `CivilDate`), validación y seguridad HTTP (`src/Validator/`, `src/Security/`), infraestructura PostgreSQL RLS (`src/Infrastructure/`) y recursos OpenAPI/State (`src/ApiResource/`, `src/State/`, `src/Controller/`). Incluye [`backend/README.md`](backend/README.md) y [`backend/docs/GUIA_APRENDIZAJE.md`](backend/docs/GUIA_APRENDIZAJE.md).
+
+| Verificación (`backend/`) | Resultado observado | Límite |
+| --- | --- | --- |
+| `php bin/console lint:yaml config` | Correcto (11 archivos YAML) | Entorno local PHP 8.3.6 |
+| `php bin/console lint:container` | Correcto (sin incompatibilidades de tipos) | Sin credenciales reales |
+| `composer openapi:check` | Correcto (OpenAPI 3 exportado, 257 KB) | Esquema local; sin despliegue remoto |
+| `composer stan` | Correcto (PHPStan nivel 8, 0 errores en 165 archivos) | Análisis estático local |
+| `composer test:unit` | 30 pruebas correctas (82 aserciones) | Incluye XXE, PDF activo, PNG, fechas civiles, BigDecimal y escenarios |
+| `composer test:integration` | 12 pruebas correctas (107 aserciones, 1 deprecación en dependencia) | PostgreSQL 16.16 aislado por socket Unix + `tests/rls.sql`. Dobles locales para Auth, Storage, BCE, correo y push |
+| Servicios externos reales | No ejecutado | Supabase alojado, Google OAuth real, Storage `receipts`, Resend, Web Push (`minishlink/web-push` requerido en staging) y BCE en vivo |
+
+Se corrigieron durante la verificación: `RoundingMode::HalfUp` (`brick/math` 1.0), `CAST(:ids AS uuid[])` / `CAST(:paths AS text[])`, tipado explícito `ParameterType::BOOLEAN`/`INTEGER` en DBAL, `denormalizationContext: ['api_platform_input_class' => self::class]` para aceptar UUIDs generados por cliente en API Platform 5, `patch_formats` con `application/json`, ordenación `ORDER BY (data->>'date') DESC` en `sc.notifications`, `priority: 10` en rutas de exportación CSV/ICS y `DATABASE_URL` con placeholder `localhost` para sockets Unix. **Primera acción reproducible para continuar**: desde `backend/`, ejecutar `composer install && composer stan && composer test:unit && composer test:integration` y practicar los 4 ejercicios de `backend/docs/GUIA_APRENDIZAJE.md` (o configurar `.env.local` contra un proyecto Supabase de pruebas autorizado).
+
 **Criterio de cierre** — Una tarea pasa a terminada cuando el comportamiento es reproducible, sus pruebas pasan, los errores son comprensibles, la privacidad se mantiene y el resultado se documenta. Las fases con proveedores externos requieren evidencia del entorno correspondiente. Un build correcto no autoriza el lanzamiento.

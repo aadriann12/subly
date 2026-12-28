@@ -1,0 +1,23 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: true
+
+    App\Tests\Double\InMemorySupabaseTokenVerifier: ~
+    App\Infrastructure\Auth\SupabaseTokenVerifierInterface: '@App\Tests\Double\InMemorySupabaseTokenVerifier'
+
+    App\Tests\Double\DatabaseSupabaseAuthAdmin: ~
+    App\Infrastructure\Auth\SupabaseAuthAdminInterface: '@App\Tests\Double\DatabaseSupabaseAuthAdmin'
+
+    App\Tests\Double\InMemoryStorageClient: ~
+    App\Infrastructure\Storage\StorageClientInterface: '@App\Tests\Double\InMemoryStorageClient'
+
+    App\Tests\Double\FakeEcbRatesClient: ~
+    App\Infrastructure\ExchangeRate\EcbRatesClientInterface: '@App\Tests\Double\FakeEcbRatesClient'
+
+    App\Tests\Double\SpyEmailSender: ~
+    App\Infrastructure\Notification\EmailSenderInterface: '@App\Tests\Double\SpyEmailSender'
+
+    App\Tests\Double\SpyPushSender: ~
+    App\Infrastructure\Notification\PushSenderInterface: '@App\Tests\Double\SpyPushSender'
