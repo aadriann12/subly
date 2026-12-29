@@ -26,6 +26,7 @@ final readonly class SupabaseStorageClient implements StorageClientInterface
                 'Authorization' => 'Bearer '.$this->serviceRoleKey,
                 'apikey' => $this->serviceRoleKey,
                 'Content-Type' => $contentType,
+                'x-upsert' => 'false',
             ],
             'body' => $bytes,
             'timeout' => 10.0,

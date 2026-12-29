@@ -5,6 +5,7 @@
 }
 
 :{$PORT:80} {
+    header -Server
     root * /app/public
     request_body {
         max_size 4000000

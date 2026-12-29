@@ -18,12 +18,19 @@ final class OriginCheckSubscriber implements EventSubscriberInterface
     public function __construct(
         string $allowedOriginsCsv,
         private readonly bool $enforceOrigin,
+        string $appUrl = '',
     ) {
         $origins = [];
         foreach (explode(',', $allowedOriginsCsv) as $item) {
             $trimmed = rtrim(trim($item), '/');
             if ($trimmed !== '') {
                 $origins[] = $trimmed;
+            }
+        }
+        if ($origins === []) {
+            $fallback = rtrim(trim($appUrl), '/');
+            if ($fallback !== '') {
+                $origins[] = $fallback;
             }
         }
         $this->allowedOrigins = $origins;

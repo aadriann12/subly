@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Domain\Exception\DomainConflictException;
 use App\Domain\Exception\DomainForbiddenException;
 use App\Domain\Exception\DomainValidationException;
 use App\Infrastructure\Persistence\DatabaseTransactionManager;
@@ -12,6 +13,7 @@ use App\Infrastructure\Storage\AttachmentSanitizer;
 use App\Infrastructure\Storage\StorageClientInterface;
 use App\State\ResourceHydrator;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -42,22 +44,33 @@ final readonly class AttachmentFileController
         }
         $logo = $request->query->has('logo') && $request->query->getString('logo') !== '0';
 
-        // Verifica propiedad de la suscripción bajo RLS 'authenticated'.
-        $ownsSub = $this->tx->inReadOnlyUserTransaction(
+        // Verifica propiedad de la suscripción y ausencia de duplicado bajo RLS 'authenticated'.
+        $state = $this->tx->inReadOnlyUserTransaction(
             $user->id,
-            fn (Connection $conn): bool => $this->ledger->hasSubscription($conn, $user->id, $subId),
+            fn (Connection $conn): array => [
+                'ownsSub' => $this->ledger->hasSubscription($conn, $user->id, $subId),
+                'exists' => $this->ledger->getAttachment($conn, $user->id, $fileId) !== null,
+            ],
         );
-        if (!$ownsSub) {
+        if (!$state['ownsSub']) {
             throw new DomainForbiddenException('Suscripción no encontrada o sin permiso.');
+        }
+        if ($state['exists']) {
+            throw new DomainConflictException('Ya existe un archivo adjunto con ese identificador.');
         }
 
         $sanitized = AttachmentSanitizer::sanitize($request->getContent(), $logo);
         $path = $user->id.'/'.$fileId;
 
-        $this->storage->upload($path, $sanitized['bytes'], $sanitized['contentType']);
-
+        $uploaded = false;
         try {
+            $this->storage->upload($path, $sanitized['bytes'], $sanitized['contentType']);
+            $uploaded = true;
             $this->tx->inSystemTransaction(function (Connection $conn) use ($user, $fileId, $subId, $logo, $sanitized): void {
+                $conn->executeStatement(
+                    "INSERT INTO sc.audit_logs(actor, action) VALUES (:actor, 'file.upload')",
+                    ['actor' => $user->id],
+                );
                 $this->tx->scope($user->id);
                 $this->ledger->insertAttachment($conn, $user->id, $fileId, $subId, [
                     'logo' => $logo,
@@ -65,10 +78,12 @@ final readonly class AttachmentFileController
                 ]);
             });
         } catch (\Throwable $e) {
-            // Evita archivos huérfanos en Storage si falla la escritura en PostgreSQL.
-            try {
-                $this->storage->remove([$path]);
-            } catch (\Throwable) {
+            // Evita archivos huérfanos en Storage solo si la subida fue nueva y no hubo colisión con un registro existente.
+            if ($uploaded && !$e instanceof UniqueConstraintViolationException) {
+                try {
+                    $this->storage->remove([$path]);
+                } catch (\Throwable) {
+                }
             }
             throw $e;
         }
@@ -138,6 +153,10 @@ final readonly class AttachmentFileController
 
         $this->storage->remove([$user->id.'/'.$fileId]);
         $this->tx->inSystemTransaction(function (Connection $conn) use ($user, $fileId): void {
+            $conn->executeStatement(
+                "INSERT INTO sc.audit_logs(actor, action) VALUES (:actor, 'file.delete')",
+                ['actor' => $user->id],
+            );
             $this->tx->scope($user->id);
             $this->ledger->deleteAttachment($conn, $user->id, $fileId);
         });

@@ -97,13 +97,14 @@ export default function Workspace({
       const v = location.hash.slice(1).split("=")[0];
       if (!admin) select(Object.hasOwn(nav, v) ? v : "home");
     };
-    if (user && !admin && sessionStorage.getItem("sc-invite")) {
-      history.replaceState(
-        null,
-        "",
-        "#groups=" + sessionStorage.getItem("sc-invite"),
-      );
-      sessionStorage.removeItem("sc-invite");
+    if (user && !admin) {
+      const invite = sessionStorage.getItem("sc-invite");
+      if (invite !== null) {
+        sessionStorage.removeItem("sc-invite");
+        if (/^[a-f0-9]{64}$/.test(invite)) {
+          history.replaceState(null, "", "#groups=" + invite);
+        }
+      }
     }
     change();
     window.addEventListener("hashchange", change);
@@ -285,7 +286,12 @@ export default function Workspace({
               {b.notifications.length || ""}
             </button>
             {user?.photo && (
-              <img className="photo" src={user.photo} alt={p.name} />
+              <img
+                className="photo"
+                src={user.photo}
+                alt={p.name}
+                referrerPolicy="no-referrer"
+              />
             )}
             <button className="primary desktop" onClick={() => edit(undefined)}>
               <Plus />

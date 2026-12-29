@@ -65,7 +65,8 @@ final readonly class Supabase
             throw new Problem(403);
         }
         if (!$request->isMethodSafe()) {
-            if ($request->headers->get('origin') !== getenv('APP_URL') || !getenv('APP_URL')) {
+            $appUrl = rtrim((string) getenv('APP_URL'), '/');
+            if (!$appUrl || $request->headers->get('origin') !== $appUrl) {
                 throw new Problem(403);
             }
             $n = $this->db->one("insert into sc.throttle values(?,date_trunc('minute',now()),1)
@@ -90,7 +91,8 @@ final readonly class Supabase
     public function erase(Account $user): void
     {
         $this->db->one("insert into sc.audit_logs(actor,action) values(?,'erase')", [$user->uid]);
-        do {
+        $remaining = true;
+        for ($page = 0; $page < 100; ++$page) {
             $list = json_decode($this->call(
                 'POST',
                 '/storage/v1/object/list/receipts',
@@ -103,10 +105,15 @@ final readonly class Supabase
                 }
                 $paths[] = $user->uid.'/'.$file['name'];
             }
-            if ($paths) {
-                $this->remove($paths);
+            if (!$paths) {
+                $remaining = false;
+                break;
             }
-        } while ($paths);
+            $this->remove($paths);
+        }
+        if ($remaining) {
+            throw new Problem(503);
+        }
         $this->call('DELETE','/auth/v1/admin/users/'.$user->uid);
     }
 }

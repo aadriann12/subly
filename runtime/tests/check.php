@@ -47,7 +47,11 @@ function requestApi(string $method, string $path, int $expected, ?string $token 
         throw new RuntimeException("$method $path expected $expected got $status");
     }
     if ($response->headers->get('Content-Type') === 'application/pdf') {
-        return [$response->getContent(), $response->headers->get('Content-Disposition')];
+        return [
+            $response->getContent(),
+            $response->headers->get('Content-Disposition'),
+            $response->headers->get('Content-Security-Policy'),
+        ];
     }
     return json_decode($response->getContent(), true, 64, JSON_THROW_ON_ERROR);
 }
@@ -158,6 +162,14 @@ try {
     requestApi('GET', '/data', 401, 'bad.token.here');
     requestApi('POST', '/data', 403, $a, [], 'https://foreign.invalid');
     writeOp($a, 0, 'save', ['uid' => $other], 400);
+    putenv('APP_URL=https://subly.invalid/');
+    try {
+        requestApi('POST', '/data', 403, $a, [], 'https://foreign.invalid');
+        writeOp($a, 0, 'save', ['uid' => $other], 400);
+        check(true, 'APP_URL trailing slash accepts exact origin and rejects foreign origin');
+    } finally {
+        putenv('APP_URL=https://subly.invalid');
+    }
     writeOp($b, 0, 'manage', ['action' => 'suspend','id' => $uid,'value' => true], 403);
     requestApi('GET', '/data?admin=1', 403, $a);
     $requestTokens[$b]['app_metadata']['provider'] = 'email';
@@ -197,14 +209,26 @@ try {
     $file = uuid();
     $pdf = "%PDF-1.4\n%%EOF";
     requestApi('POST', "/file?id=$file&sub=$id", 403, $b, $pdf);
-    requestApi('POST', "/file?id=$file&sub=$id", 409, $a, "%PDF-1.4\n/J#53 (test)\n%%EOF");
+    foreach ([
+        "%PDF-1.4\n/J#53 (test)\n%%EOF",
+        "%PDF-1.4\n/URI (https://example.invalid)\n%%EOF",
+        "%PDF-1.4\n/ObjStm 1 0 R\n%%EOF",
+        "%PDF-1.4\n/SubmitForm <<>>\n%%EOF",
+        "%PDF-9.0\n%%EOF",
+    ] as $badPdf) {
+        requestApi('POST', "/file?id=$file&sub=$id", 409, $a, $badPdf);
+    }
+    check(true, 'PDF sanitization rejects forbidden tokens and invalid header');
     requestApi('POST', "/file?id=$file&sub=$id", 200, $a, $pdf);
     requestApi('GET', "/file?id=$file", 403, $b);
     requestApi('DELETE', "/file?id=$file", 403, $b);
-    [$download,$disposition] = requestApi('GET', "/file?id=$file", 200, $a);
-    check($download === $pdf && str_starts_with($disposition, 'attachment'), 'private download and disposition');
+    [$download,$disposition,$csp] = requestApi('GET', "/file?id=$file", 200, $a);
+    check($download === $pdf && str_starts_with($disposition, 'attachment') && $csp === "default-src 'none'; sandbox", 'private download, disposition and CSP sandbox');
     writeOp($a, 4, 'restore', ['item' => ['subscriptions' => []] + $book], 409);
     requestApi('DELETE', "/file?id=$file", 200, $a);
+    $audit = $root->prepare("select action from sc.audit_logs where actor=? and action in ('file.upload','file.delete') order by id");
+    $audit->execute([$uid]);
+    check($audit->fetchAll(PDO::FETCH_COLUMN) === ['file.upload', 'file.delete'], 'audit_logs records file.upload and file.delete');
     check(!readBook($a)['attachments'], 'restore preserves files until explicit deletion');
     writeOp($a, 4, 'group', ['item' => ['op' => 'create','name' => 'QA']]);
     $gid = readBook($a)['groups'][0]['id'];

@@ -62,9 +62,12 @@ final readonly class Ledger
                 }
                 $out['stats'] = $this->db->one("select count(*)::text users,(count(*) filter(where seen>now()-interval '30 days'))::text active, service_count()::text services from profiles");
                 $out['signups'] = $this->db->rows("select to_char(created,'YYYY-MM') as month,count(*)::text n from profiles group by 1 order by 1");
-                $this->db->rows('reset role');
-                $out['stats'] += $this->db->one('select count(*)::text errors from notification_deliveries where attempts>0 and sent is null');
-                $this->db->scope($uid);
+                try {
+                    $this->db->rows('reset role');
+                    $out['stats'] += $this->db->one('select count(*)::text errors from notification_deliveries where attempts>0 and sent is null');
+                } finally {
+                    $this->db->scope($uid);
+                }
             }
             return $this->book($uid) + $out + compact('uid', 'admin');
         }, true);

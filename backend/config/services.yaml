@@ -1,4 +1,22 @@
 parameters:
+    env(APP_SECRET): ''
+    env(APP_URL): ''
+    env(APP_ALLOWED_ORIGINS): ''
+    env(APP_ENFORCE_ORIGIN): 'true'
+    env(CORS_ALLOW_ORIGIN): '^$'
+    env(LOCK_DSN): 'flock'
+    env(DATABASE_URL): ''
+    env(SUPABASE_URL): ''
+    env(SUPABASE_PUBLISHABLE_KEY): ''
+    env(SUPABASE_SERVICE_ROLE_KEY): ''
+    env(CRON_SECRET): ''
+    env(RESEND_API_KEY): ''
+    env(MAIL_FROM): ''
+    env(VAPID_PUBLIC_KEY): ''
+    env(VAPID_PRIVATE_KEY): ''
+    env(VAPID_CONTACT): ''
+    app.secret: '%env(APP_SECRET)%'
+    app.url: '%env(APP_URL)%'
     app.allowed_origins: '%env(APP_ALLOWED_ORIGINS)%'
     app.enforce_origin: '%env(bool:APP_ENFORCE_ORIGIN)%'
     app.database_url: '%env(DATABASE_URL)%'
@@ -28,6 +46,7 @@ services:
         factory: ['App\Infrastructure\Persistence\ConnectionFactory', 'create']
         arguments:
             $databaseUrl: '%app.database_url%'
+            $environment: '%kernel.environment%'
 
     App\Infrastructure\Logging\SensitiveDataProcessor:
         tags:
@@ -37,10 +56,16 @@ services:
         arguments:
             $cronSecret: '%app.cron_secret%'
 
+    App\Security\EventSubscriber\ProductionSecurityGuardSubscriber:
+        arguments:
+            $environment: '%kernel.environment%'
+            $appSecret: '%app.secret%'
+
     App\Security\EventSubscriber\OriginCheckSubscriber:
         arguments:
             $allowedOriginsCsv: '%app.allowed_origins%'
             $enforceOrigin: '%app.enforce_origin%'
+            $appUrl: '%app.url%'
 
     App\Infrastructure\Auth\HttpSupabaseTokenVerifier:
         arguments:

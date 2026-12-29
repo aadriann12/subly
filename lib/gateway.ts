@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import {
   auth,
   configured,
@@ -5,6 +6,13 @@ import {
   boundedBody,
   clearSessionCookies,
 } from "./auth";
+
+function equalSecret(actual: string | null, expected: string) {
+  if (!actual || !expected) return false;
+  const a = Buffer.from(actual, "utf8");
+  const b = Buffer.from(expected, "utf8");
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 
 export async function session() {
   if (!configured) return null;
@@ -53,15 +61,15 @@ export async function gateway(
     const write = req.method !== "GET";
     if (write && req.headers.get("origin") !== origin) return failure(403);
     const cron = path === "/cron";
+    const cronSecret = process.env.CRON_SECRET;
     if (
       cron &&
-      (!process.env.CRON_SECRET ||
-        req.headers.get("authorization") !==
-          "Bearer " + process.env.CRON_SECRET)
+      (!cronSecret ||
+        !equalSecret(req.headers.get("authorization"), "Bearer " + cronSecret))
     )
       return failure(403);
     const token = cron
-      ? process.env.CRON_SECRET
+      ? cronSecret
       : configured
         ? (await session())?.token
         : undefined;
@@ -84,17 +92,35 @@ export async function gateway(
     });
     if (!result.ok) return failure(result.status);
     if (path === "/data" && body) {
-      const { op } = JSON.parse(new TextDecoder().decode(body));
+      let op: unknown;
+      try {
+        op = JSON.parse(new TextDecoder().decode(body))?.op;
+      } catch {
+        op = undefined;
+      }
       if (op === "logout" || op === "erase") await clearSessionCookies();
     }
     const out = new Headers({
       "Cache-Control": "private,no-store",
       "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "Referrer-Policy": "no-referrer",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
     });
-    for (const key of ["content-type", "content-disposition"]) {
+    for (const key of [
+      "content-type",
+      "content-disposition",
+      "content-security-policy",
+    ]) {
       const value = result.headers.get(key);
       if (value) out.set(key, value);
     }
+    if (
+      path === "/file" &&
+      req.method === "GET" &&
+      !out.has("content-security-policy")
+    )
+      out.set("Content-Security-Policy", "default-src 'none'; sandbox");
     return new Response(result.body, { headers: out, status: result.status });
   } catch (e) {
     return failure(
