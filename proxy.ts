@@ -26,7 +26,15 @@ export async function proxy(req: NextRequest) {
   let res = response();
   const url = process.env.SUPABASE_URL,
     key = process.env.SUPABASE_PUBLISHABLE_KEY;
-  if (["/panel", "/admin"].includes(req.nextUrl.pathname) && url && key) {
+  const hasAuthCookie = req.cookies
+    .getAll()
+    .some((c) => c.name.startsWith("sb-"));
+  if (
+    (["/panel", "/admin"].includes(req.nextUrl.pathname) ||
+      (req.nextUrl.pathname === "/" && hasAuthCookie)) &&
+    url &&
+    key
+  ) {
     const appOrigin =
       process.env.APP_URL ||
       (process.env.VERCEL_URL ? "https://" + process.env.VERCEL_URL : "");
@@ -36,6 +44,7 @@ export async function proxy(req: NextRequest) {
         sameSite: "lax",
         secure: appOrigin.startsWith("https:"),
         path: "/",
+        maxAge: 400 * 24 * 60 * 60,
       },
       cookies: {
         getAll: () => req.cookies.getAll(),

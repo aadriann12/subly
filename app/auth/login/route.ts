@@ -1,4 +1,5 @@
 import { auth, configured, origin } from "../../../lib/auth";
+import { verifiedSession } from "../../../lib/gateway";
 
 function redirect(location: string) {
   return new Response(null, {
@@ -30,6 +31,7 @@ function validOAuthUrl(raw: string) {
 
 export async function GET() {
   if (configured) {
+    if (await verifiedSession()) return redirect(origin + "/panel");
     const { data } = await (
       await auth()
     ).auth.signInWithOAuth({

@@ -117,6 +117,7 @@ it.each(["logout", "erase"])(
         secure: true,
         sameSite: "lax",
         path: "/",
+        maxAge: 400 * 24 * 60 * 60,
       }),
     );
     expect((await command("others")).status).toBe(200);
@@ -262,6 +263,7 @@ it("GET /auth/login returns 303 with hardened headers and rejects OAuth URLs out
         ...actual,
         createServerClient: () => ({
           auth: {
+            getSession: async () => ({ data: { session: null } }),
             signInWithOAuth: async () => ({ data: { url: badUrl } }),
           },
         }),
@@ -321,4 +323,47 @@ it("normalizes trailing slash in APP_URL for Origin validation and OAuth redirec
     "/data",
   );
   expect(rejected.status).toBe(403);
+});
+
+it("keeps session across tab reopen on / and /auth/login without repeating Google OAuth", async () => {
+  expect((await login()).headers.get("location")).toBe(origin + "/panel");
+  remote.mockClear();
+
+  const { GET: startAgain } = await import("../app/auth/login/route");
+  const reused = await startAgain();
+  expect(reused.status).toBe(303);
+  expect(reused.headers.get("location")).toBe(origin + "/panel");
+  expect(
+    remote.mock.calls.some(([url]) => String(url).includes("/authorize")),
+  ).toBe(false);
+
+  const redirectMock = vi.fn((path: string) => {
+    throw new Error("NEXT_REDIRECT:" + path);
+  });
+  vi.doMock("next/navigation", () => ({ redirect: redirectMock }));
+  vi.doMock("../app/landing", () => ({
+    default: ({ failed }: { failed: boolean }) => ({ failed }),
+  }));
+  try {
+    const { default: Page } = await import("../app/page");
+    await expect(Page({ searchParams: Promise.resolve({}) })).rejects.toThrow(
+      "NEXT_REDIRECT:/panel",
+    );
+    expect(redirectMock).toHaveBeenCalledWith("/panel");
+
+    redirectMock.mockClear();
+    const errored = await Page({
+      searchParams: Promise.resolve({ error: "google" }),
+    });
+    expect(redirectMock).not.toHaveBeenCalled();
+    expect(errored).toBeTruthy();
+
+    expect((await command("logout")).status).toBe(200);
+    const loggedOut = await Page({ searchParams: Promise.resolve({}) });
+    expect(redirectMock).not.toHaveBeenCalled();
+    expect(loggedOut).toBeTruthy();
+  } finally {
+    vi.doUnmock("next/navigation");
+    vi.doUnmock("../app/landing");
+  }
 });

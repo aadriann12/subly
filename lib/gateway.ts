@@ -29,6 +29,16 @@ export async function session() {
     : null;
 }
 
+export async function verifiedSession() {
+  const current = await session();
+  if (!current) return null;
+  const response = await backend("/session", current.token).catch(() => null);
+  if (!response?.ok) return null;
+  const profile = await response.json().catch(() => null);
+  if (profile?.uid !== current.user.id) return null;
+  return { ...current, admin: !!profile.admin };
+}
+
 export async function backend(
   path: string,
   token: string,

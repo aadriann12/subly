@@ -20,6 +20,7 @@ const cookieOptions = {
   sameSite: "lax",
   secure: origin.startsWith("https:"),
   path: "/",
+  maxAge: 400 * 24 * 60 * 60,
 } as const;
 
 // Symfony has already revoked this session. A second remote logout could
