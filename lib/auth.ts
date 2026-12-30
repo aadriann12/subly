@@ -1,10 +1,11 @@
 import { createServerClient, isChunkLike } from "@supabase/ssr";
 import { cookies } from "next/headers";
-export const origin =
+export const origin = (
   process.env.APP_URL ||
   (process.env.VERCEL_URL
     ? "https://" + process.env.VERCEL_URL
-    : "http://localhost:3000");
+    : "http://localhost:3000")
+).replace(/\/+$/, "");
 export const configured = !!(
   process.env.SUPABASE_URL &&
   process.env.SUPABASE_PUBLISHABLE_KEY &&

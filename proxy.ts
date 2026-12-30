@@ -27,11 +27,15 @@ export async function proxy(req: NextRequest) {
   const url = process.env.SUPABASE_URL,
     key = process.env.SUPABASE_PUBLISHABLE_KEY;
   if (["/panel", "/admin"].includes(req.nextUrl.pathname) && url && key) {
+    const appOrigin =
+      process.env.APP_URL ||
+      (process.env.VERCEL_URL ? "https://" + process.env.VERCEL_URL : "");
     const client = createServerClient(url, key, {
       cookieOptions: {
         httpOnly: true,
         sameSite: "lax",
-        secure: process.env.APP_URL?.startsWith("https:"),
+        secure: appOrigin.startsWith("https:"),
+        path: "/",
       },
       cookies: {
         getAll: () => req.cookies.getAll(),

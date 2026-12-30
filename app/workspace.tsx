@@ -137,13 +137,14 @@ export default function Workspace({
         edit(null);
       }
     };
-    if (user && !admin && sessionStorage.getItem("sc-invite")) {
-      history.replaceState(
-        null,
-        "",
-        "#groups=" + sessionStorage.getItem("sc-invite"),
-      );
-      sessionStorage.removeItem("sc-invite");
+    if (user && !admin) {
+      const invite = sessionStorage.getItem("sc-invite");
+      if (invite !== null) {
+        sessionStorage.removeItem("sc-invite");
+        if (/^[a-f0-9]{64}$/.test(invite)) {
+          history.replaceState(null, "", "#groups=" + invite);
+        }
+      }
     }
     change();
     window.addEventListener("hashchange", change);
@@ -360,7 +361,7 @@ export default function Workspace({
                 onClick={() => setProfile(!profile)}
               >
                 {user?.photo ? (
-                  <img className="photo" src={user.photo} alt="" />
+                  <img className="photo" src={user.photo} alt="" referrerPolicy="no-referrer" />
                 ) : (
                   <span className="avatar">
                     {p.name.trim()[0]?.toUpperCase() || <UserRound />}

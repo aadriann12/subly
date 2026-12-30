@@ -20,12 +20,16 @@ final class Database
             !preg_match('~^/[a-zA-Z0-9_-]+$~D', $url['path'])) {
             throw new Problem(503);
         }
+        $cert = getenv('PGSSLROOTCERT') ?: '/etc/ssl/certs/ca-certificates.crt';
+        if (!preg_match('~^/[a-zA-Z0-9._/-]+$~D', $cert)) {
+            throw new Problem(503);
+        }
         $dsn = sprintf(
             'pgsql:host=%s;port=%d;dbname=%s;connect_timeout=5;sslmode=verify-full;sslrootcert=%s',
             $url['host'],
             $url['port'] ?? 5432,
             substr($url['path'], 1),
-            getenv('PGSSLROOTCERT') ?: '/etc/ssl/certs/ca-certificates.crt'
+            $cert
         );
         $connection = new PDO(
             $dsn,

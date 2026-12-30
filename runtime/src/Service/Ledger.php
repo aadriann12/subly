@@ -28,7 +28,12 @@ final readonly class Ledger
 
     private function collection(string $table, bool $limited = false): array
     {
-        $rows = $this->db->rows("select * from $table".($limited ? ' order by 1 desc limit 500' : ''));
+        $order = match (true) {
+            in_array($table, ['providers', 'defaults'], true) => ' order by name collate "C"',
+            $limited => ' order by 1 desc limit 500',
+            default => '',
+        };
+        $rows = $this->db->rows("select * from $table$order");
         foreach ($rows as &$row) {
             foreach (['data','limits','shares'] as $k) {
                 if (isset($row[$k])) {
@@ -62,9 +67,12 @@ final readonly class Ledger
                 }
                 $out['stats'] = $this->db->one("select count(*)::text users,(count(*) filter(where seen>now()-interval '30 days'))::text active, service_count()::text services from profiles");
                 $out['signups'] = $this->db->rows("select to_char(created,'YYYY-MM') as month,count(*)::text n from profiles group by 1 order by 1");
-                $this->db->rows('reset role');
-                $out['stats'] += $this->db->one('select count(*)::text errors from notification_deliveries where attempts>0 and sent is null');
-                $this->db->scope($uid);
+                try {
+                    $this->db->rows('reset role');
+                    $out['stats'] += $this->db->one('select count(*)::text errors from notification_deliveries where attempts>0 and sent is null');
+                } finally {
+                    $this->db->scope($uid);
+                }
             }
             return $this->book($uid) + $out + compact('uid', 'admin');
         }, true);
@@ -192,8 +200,8 @@ final readonly class Ledger
         $result = match ($v['action']) {
             'suspend' => $this->db->one('update profiles set suspended=? where id=? returning id', [$v['value'],$v['id']]),
             'resolve' => $this->db->one('update reports set resolved=true where id=? returning id', [$v['id']]),
-            'category' => $this->db->one('insert into defaults values(?) returning name', [$v['name']]),
-            'provider' => $this->db->one('insert into providers values(?,?,?) on conflict(name) do update set domain=excluded.domain,category=excluded.category returning name',[$v['name'],$v['domain'],$v['category']]),
+            'category' => $this->db->one('insert into defaults(name) values(?) returning name', [$v['name']]),
+            'provider' => $this->db->one('insert into providers(name,domain,category) values(?,?,?) on conflict(name) do update set domain=excluded.domain,category=excluded.category returning name', [$v['name'],$v['domain'],$v['category']]),
             'flag' => $this->db->one('insert into feature_flags values(?,?) on conflict(name) do update set enabled=excluded.enabled returning name',[$v['name'],$v['value']]),
         };
         if (!$result) {

@@ -12,7 +12,7 @@ export PGPASSWORD="$(cat "$work/password")"
 initdb -D "$work/db" -A scram-sha-256 --pwfile="$work/password" >/dev/null
 pg_ctl -D "$work/db" -o "-h 127.0.0.1 -k '' -p 55489" -l "$work/postgres.log" start
 trap 'pg_ctl -D "$work/db" stop' EXIT
-psql -X -v ON_ERROR_STOP=1 -f tests/bootstrap.sql -f runtime/tests/auth.sql -f sql/001.sql -f sql/002.sql -f sql/004.sql -f tests/rls.sql -f sql/005.sql
+psql -X -v ON_ERROR_STOP=1 -f tests/bootstrap.sql -f runtime/tests/auth.sql -f sql/001.sql -f sql/002.sql -f sql/004.sql -f sql/006.sql -f sql/007.sql -f tests/rls.sql -f sql/005.sql
 npm run integration
 npm run rules
 export SC_TEST_OUTPUT="$work"

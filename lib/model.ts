@@ -89,54 +89,64 @@ export const sub = z
       (s.period !== "prepaid" || !!s.end),
   );
 export type Sub = z.infer<typeof sub>;
+const manualRates = z.object({
+  EUR: z.literal("1"),
+  USD: z
+    .string()
+    .regex(/^\d{1,5}(\.\d{1,8})?$/)
+    .refine((v) => +v > 0)
+    .optional(),
+  GBP: z
+    .string()
+    .regex(/^\d{1,5}(\.\d{1,8})?$/)
+    .refine((v) => +v > 0)
+    .optional(),
+});
 export const settings = z.object({
-  name: short,
-  country: short,
-  lang: z.enum(["es", "en"]),
-  currency,
-  zone: short.refine((v) => {
-    try {
-      new Intl.DateTimeFormat("es", { timeZone: v });
-      return !!v;
-    } catch {
-      return false;
-    }
-  }),
-  theme: z.enum(["system", "light", "dark"]),
-  first: z.enum(["0", "1"]),
-  format: z.enum(["local", "ISO"]),
-  budget: money,
-  yearly: money,
-  goal: money,
-  reduce: money.refine((v) => +v <= 100),
-  categories: text,
-  tags: text,
-  done: z.boolean(),
-  email: z.boolean(),
-  push: z.boolean(),
-  weekly: z.boolean(),
-  monthly: z.boolean(),
-  days: offsets,
-  thresholds: offsets.refine((x) =>
-    x.split(",").every((n) => +n > 0 && +n <= 100),
-  ),
+  name: short.default(""),
+  country: short.default("España"),
+  lang: z.enum(["es", "en"]).default("es"),
+  currency: currency.default("EUR"),
+  zone: short
+    .refine((v) => {
+      try {
+        new Intl.DateTimeFormat("es", { timeZone: v });
+        return !!v;
+      } catch {
+        return false;
+      }
+    })
+    .default("Europe/Madrid"),
+  theme: z.enum(["system", "light", "dark"]).default("system"),
+  first: z.enum(["0", "1"]).default("1"),
+  format: z.enum(["local", "ISO"]).default("local"),
+  budget: money.default("0"),
+  yearly: money.default("0"),
+  goal: money.default("0"),
+  reduce: money.refine((v) => +v <= 100).default("0"),
+  categories: text.default(""),
+  tags: text.default(""),
+  done: z.boolean().default(false),
+  email: z.boolean().default(false),
+  push: z.boolean().default(false),
+  weekly: z.boolean().default(false),
+  monthly: z.boolean().default(false),
+  days: offsets.default("0,1,3"),
+  thresholds: offsets
+    .refine((x) => x.split(",").every((n) => +n > 0 && +n <= 100))
+    .default("50,75,90,100"),
   modules: z
     .array(z.enum(["trend", "categories", "upcoming", "expensive", "alerts"]))
     .max(5)
-    .refine((v) => new Set(v).size === v.length),
-  manual: z.object({
-    EUR: z.literal("1"),
-    USD: z
-      .string()
-      .regex(/^\d{1,5}(\.\d{1,8})?$/)
-      .refine((v) => +v > 0)
-      .optional(),
-    GBP: z
-      .string()
-      .regex(/^\d{1,5}(\.\d{1,8})?$/)
-      .refine((v) => +v > 0)
-      .optional(),
-  }),
+    .refine((v) => new Set(v).size === v.length)
+    .default(() => [
+      "trend" as const,
+      "categories" as const,
+      "upcoming" as const,
+      "expensive" as const,
+      "alerts" as const,
+    ]),
+  manual: manualRates.default(() => ({ EUR: "1" as const })),
   rateDate: optionalDate,
 });
 export type Settings = z.infer<typeof settings>;
@@ -174,7 +184,7 @@ export const payment = z.object({
   date,
   amount: money,
   currency,
-  rates: settings.shape.manual,
+  rates: manualRates,
   rateDate: optionalDate,
   method: short,
   provider: short,
@@ -400,8 +410,17 @@ export const active = (s: Sub, d: string) =>
   (!s.end || s.end >= d);
 export function gross(s: Sub, d: string, personal = false) {
   const base = new D((personal && s.individual) || s.price);
+  const discount =
+    s.until >= d
+      ? D.min(
+          base,
+          personal && s.individual && new D(s.price).gt(0)
+            ? new D(s.discount).mul(base).div(s.price)
+            : s.discount,
+        )
+      : 0;
   return base
-    .minus(s.until >= d ? D.min(base, s.discount) : 0)
+    .minus(discount)
     .times(new D(s.tax).div(100).plus(1))
     .toDecimalPlaces(2);
 }
@@ -442,7 +461,9 @@ export function schedule(
     start = s.trial > s.next ? s.trial : s.next;
   const paid = new Set(
     payments
-      .filter((x) => x.sub === s.id && x.kind === "paid")
+      .filter(
+        (x) => x.sub.toLowerCase() === s.id.toLowerCase() && x.kind === "paid",
+      )
       .map((x) => x.due),
   );
   let i = days

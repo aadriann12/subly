@@ -55,6 +55,7 @@ final readonly class Receipts
                     if ($this->db->one('select 1 from storage_cleanup where path=?', [$path])) {
                         throw new Problem(409);
                     }
+                    $this->db->rows("insert into audit_logs(actor,action) values(?,'file.upload')", [$uid]);
                     $this->storage->call(
                         'POST',
                         '/storage/v1/object/receipts/'.$path,
@@ -70,6 +71,8 @@ final readonly class Receipts
                 if ($req->isMethod('DELETE')) {
                     // Trigger 004 queues deletion even if the storage service is unavailable.
                     $this->db->rows('delete from attachments where uid=? and id=?', [$uid,$id]);
+                    $this->db->rows('reset role');
+                    $this->db->rows("insert into audit_logs(actor,action) values(?,'file.delete')", [$uid]);
                     return new JsonResponse((object)[]);
                 }
                 $data = json_decode($row['data'], true, 16, JSON_THROW_ON_ERROR);
@@ -83,7 +86,10 @@ final readonly class Receipts
             });
         } catch (\Throwable $e) {
             if ($uploaded) {
-                $this->storage->remove([$path]);
+                try {
+                    $this->storage->remove([$path]);
+                } catch (\Throwable) {
+                }
             }
             throw $e;
         }
