@@ -13,7 +13,10 @@ import {
   CreditCard,
   Settings,
   ArrowLeftRight,
-  Plus,
+  ChevronDown,
+  UserRound,
+  Link2,
+  Check,
   Bell,
   Menu,
   Shield,
@@ -63,10 +66,33 @@ export default function Workspace({
     }),
     [tab, select] = useState(admin ? "admin" : "home"),
     [editing, edit] = useState<Sub | null | undefined>(null),
+    [profile, setProfile] = useState(false),
+    [overlay, open] = useState(""),
+    [invite, setInvite] = useState(""),
+    [copied, copy] = useState(false),
     [menu, toggle] = useState(false),
     [msg, error] = useState(""),
     [welcome, show] = useState(false);
   const router = useRouter();
+  const account = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!profile && !menu) return;
+    function outside(e: PointerEvent) {
+      if (!account.current?.contains(e.target as Node)) setProfile(false);
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setProfile(false);
+        toggle(false);
+      }
+    }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [profile, menu]);
   const busy = useRef(false),
     first = useRef(true);
   const reload = useCallback(async () => {
@@ -95,7 +121,21 @@ export default function Workspace({
   useEffect(() => {
     const change = () => {
       const v = location.hash.slice(1).split("=")[0];
-      if (!admin) select(Object.hasOwn(nav, v) ? v : "home");
+      if (!admin) {
+        open(v === "files" || v === "alerts" ? v : "");
+        select(
+          v === "files"
+            ? "subs"
+            : v === "alerts"
+              ? "home"
+              : Object.hasOwn(nav, v)
+                ? v
+                : "home",
+        );
+        setProfile(false);
+        toggle(false);
+        edit(null);
+      }
     };
     if (user && !admin && sessionStorage.getItem("sc-invite")) {
       history.replaceState(
@@ -170,11 +210,10 @@ export default function Workspace({
           return true;
         }
         const { token } = await res.json();
-        if (token)
-          window.prompt(
-            t("Enlace privado · 7 días|Private link · 7 days"),
-            location.origin + "/invite#groups=" + token,
-          );
+        if (token) {
+          copy(false);
+          setInvite(location.origin + "/invite#groups=" + token);
+        }
         await reload();
       }
       error(t("Guardado|Saved"));
@@ -193,6 +232,13 @@ export default function Workspace({
     }
   }
   function go(v: string) {
+    setProfile(false);
+    toggle(false);
+    if (v === "alerts" || v === "files") {
+      open(v);
+      return;
+    }
+    open("");
     if (admin) router.push("/panel#" + v);
     else {
       history.pushState(null, "", "#" + v);
@@ -225,8 +271,7 @@ export default function Workspace({
     settings: (
       <Preferences key={b.revision} c={c} fx={fx} welcome={() => show(true)} />
     ),
-    alerts: <Alerts c={c} />,
-    files: <Files c={c} />,
+
     groups: <Groups c={c} />,
     admin: <Admin c={c} />,
   };
@@ -235,6 +280,7 @@ export default function Workspace({
     return (
       <button
         key={v}
+        aria-current={tab === v ? "page" : undefined}
         className={tab === v ? "selected" : ""}
         onClick={() => go(v)}
       >
@@ -246,25 +292,34 @@ export default function Workspace({
   return (
     <div data-theme={p.theme} className="app">
       <Install />
+      {menu && (
+        <button
+          className="shield-menu"
+          aria-label={t("Cerrar menú|Close menu")}
+          onClick={() => toggle(false)}
+        />
+      )}
       <aside className={menu ? "open" : ""}>
         <Brand />
-        {(Object.keys(nav) as (keyof typeof nav)[])
-          .filter((v) => allowed(b, v))
-          .map(link)}
+        {(["home", "subs", "calendar"] as const).map(
+          (v) => allowed(b, v) && link(v),
+        )}
+        <small>{t("Finanzas|Finances")}</small>
+        {(["stats", "saving", "budget", "methods"] as const).map(
+          (v) => allowed(b, v) && link(v),
+        )}
+        {allowed(b, "groups") && (
+          <>
+            <small>{t("Compartir|Sharing")}</small>
+            {link("groups")}
+          </>
+        )}
+        <div className="sidebar-space" />
+        {allowed(b, "settings") && link("settings")}
         {b.admin && (
           <a href="/admin">
             <Shield />
             {t("admin")}
-          </a>
-        )}
-        {user ? (
-          <button onClick={() => send({ op: "logout" })}>
-            <LogOut />
-            {t("Cerrar sesión|Sign out")}
-          </button>
-        ) : (
-          <a href="/auth/login">
-            Google <ArrowLeftRight />
           </a>
         )}
       </aside>
@@ -279,20 +334,120 @@ export default function Workspace({
         )}
         <div className="line top">
           <h1>{t(tab)}</h1>
-          <div className="row">
-            <button aria-label={t("alerts")} onClick={() => go("alerts")}>
-              <Bell />
-              {b.notifications.length || ""}
-            </button>
-            {user?.photo && (
-              <img className="photo" src={user.photo} alt={p.name} />
+          <div className="row toolbar">
+            {allowed(b, "alerts") && (
+              <button
+                className="bell"
+                aria-label={t("alerts")}
+                onClick={() => go("alerts")}
+              >
+                <Bell />
+                {b.notifications.length > 0 && <i />}
+              </button>
             )}
-            <button className="primary desktop" onClick={() => edit(undefined)}>
-              <Plus />
-              {t("Añadir suscripción|Add subscription")}
-            </button>
+            <div
+              className="account"
+              ref={account}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget))
+                  setProfile(false);
+              }}
+            >
+              <button
+                className="plain"
+                aria-label={t("Perfil|Profile")}
+                aria-expanded={profile}
+                onClick={() => setProfile(!profile)}
+              >
+                {user?.photo ? (
+                  <img className="photo" src={user.photo} alt="" />
+                ) : (
+                  <span className="avatar">
+                    {p.name.trim()[0]?.toUpperCase() || <UserRound />}
+                  </span>
+                )}
+                <ChevronDown />
+              </button>
+              {profile && (
+                <div className="pop card">
+                  <b>{p.name || t("Perfil|Profile")}</b>
+                  {allowed(b, "settings") && (
+                    <button onClick={() => go("settings")}>
+                      <Settings />
+                      {t("settings")}
+                    </button>
+                  )}
+                  {user ? (
+                    <button
+                      className="danger"
+                      onClick={() => send({ op: "logout" })}
+                    >
+                      <LogOut />
+                      {t("Cerrar sesión|Sign out")}
+                    </button>
+                  ) : (
+                    <a className="btn" href="/auth/login">
+                      {t("Iniciar sesión|Sign in")}
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
+        {overlay && allowed(b, overlay) && (
+          <Modal
+            key={overlay}
+            title={t(overlay)}
+            close={() => {
+              open("");
+              if (["#files", "#alerts"].includes(location.hash))
+                history.replaceState(null, "", "#" + tab);
+            }}
+          >
+            {overlay === "files" ? <Files c={c} /> : <Alerts c={c} />}
+            {msg && <p role="status">{msg}</p>}
+          </Modal>
+        )}
+        {invite && (
+          <Modal
+            title={t("Invitación privada|Private invitation")}
+            close={() => setInvite("")}
+          >
+            <p>
+              {t(
+                "Comparte el enlace con una persona. Caduca en 7 días y solo se puede usar una vez.|Share this link with one person. It expires in 7 days and works once.",
+              )}
+            </p>
+            <div className="stack">
+              <input
+                aria-label={t("Enlace|Link")}
+                readOnly
+                value={invite}
+                onFocus={(e) => e.target.select()}
+              />
+              <button
+                className="primary"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(invite);
+                    copy(true);
+                  } catch {
+                    error(
+                      t(
+                        "Selecciona y copia el enlace.|Select and copy the link.",
+                      ),
+                    );
+                  }
+                }}
+              >
+                {copied ? <Check /> : <Link2 />}
+                {copied ? t("Copiado|Copied") : t("Copiar enlace|Copy link")}
+              </button>
+              {msg && <small>{msg}</small>}
+            </div>
+          </Modal>
+        )}
         {m.missing && (
           <p role="alert">
             {t(
@@ -307,16 +462,6 @@ export default function Workspace({
       <nav className="bottom">
         {link("home")}
         {link("subs")}
-        <button
-          className="primary"
-          aria-label={t("Añadir|Add")}
-          onClick={() => {
-            toggle(false);
-            edit(undefined);
-          }}
-        >
-          <Plus />
-        </button>
         {link("calendar")}
         <button onClick={() => toggle(!menu)}>
           <Menu />
@@ -328,7 +473,14 @@ export default function Workspace({
           title={t("Bienvenido a Subly|Welcome to Subly")}
           close={() => show(false)}
         >
-          <Preferences c={c} fx={fx} finish={() => show(false)} />
+          <Preferences
+            c={c}
+            fx={fx}
+            finish={() => {
+              show(false);
+              if (!b.subscriptions.length && tab !== "groups") go("subs");
+            }}
+          />
           {msg && <p role="alert">{msg}</p>}
         </Modal>
       )}

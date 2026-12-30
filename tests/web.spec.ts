@@ -6,7 +6,10 @@ test("Subly branding and legacy domain redirect", async ({ page, request }) => {
   await expect(page).toHaveTitle("Subly · Tus suscripciones");
   await expect(page.locator("header .brand")).toHaveText("Subly");
   const manifest = await request.get("/manifest.webmanifest");
-  expect(await manifest.json()).toMatchObject({ name: "Subly", short_name: "Subly" });
+  expect(await manifest.json()).toMatchObject({
+    name: "Subly",
+    short_name: "Subly",
+  });
 
   const path = "/preview?lang=en&tab=calendar";
   const legacy = await request.get(path, {
@@ -40,12 +43,19 @@ for (const width of [1440, 390, 320])
     await expect(page.locator(".calc strong").first()).toContainText("10,00");
     await page.getByText("Probar el panel").click();
     await page.getByRole("heading", { name: "Resumen" }).waitFor();
-    await page.locator("main .card").first().getByRole("button").click();
+    await expect(
+      page.getByRole("button", { name: "Añadir suscripción" }),
+    ).toHaveCount(0);
+    await page.getByRole("button", { name: "Ir a suscripciones" }).click();
+    await page.getByRole("button", { name: "Netflix", exact: true }).click();
     const form = page.getByRole("dialog");
-    await form.getByLabel("Servicio", { exact: true }).fill("Netflix");
+    await expect(form.getByLabel("Servicio", { exact: true })).toHaveValue(
+      "Netflix",
+    );
     await form.getByLabel("Precio", { exact: true }).fill("120");
     await form.getByLabel("Frecuencia").selectOption("year");
     await form.getByText("Guardar", { exact: true }).click();
+    await page.getByRole("button", { name: "Resumen", exact: true }).click();
     await expect(page.locator(".tiles strong").first()).toContainText("10,00");
     await page.screenshot({ path: "test-results/dashboard" + width + ".png" });
     await page
@@ -67,7 +77,7 @@ for (const width of [1440, 390, 320])
         "Presupuesto",
         "Métodos de pago",
         "Grupos",
-        "Importar y exportar",
+
         "Configuración",
       ]) {
         await page.getByRole("button", { name, exact: true }).first().click();
@@ -96,6 +106,7 @@ test("payment, export, backup, savings and errors", async ({ page }) => {
     .first()
     .click();
   const form = page.getByRole("dialog");
+  await form.getByRole("button", { name: "Servicio personalizado" }).click();
   await form.getByLabel("Servicio", { exact: true }).fill("Curso");
   await form.getByLabel("Precio", { exact: true }).fill("-12");
   await form.getByText("Guardar", { exact: true }).click();
@@ -111,6 +122,9 @@ test("payment, export, backup, savings and errors", async ({ page }) => {
   await page.getByRole("button", { name: "Ahorro", exact: true }).click();
   await page.getByLabel("Cancelar", { exact: true }).check();
   await expect(page.locator(".tiles strong").nth(1)).toContainText("0,00");
+  await page
+    .getByRole("button", { name: "Suscripciones", exact: true })
+    .click();
   await page.getByRole("button", { name: "Importar y exportar" }).click();
   const pending = page.waitForEvent("download");
   await page.getByRole("button", { name: /^JSON/ }).click();
@@ -141,6 +155,7 @@ test("payment, export, backup, savings and errors", async ({ page }) => {
   expect(priorData.subscriptions).toHaveLength(2);
   expect(priorData).not.toHaveProperty("uid");
   await page.getByRole("button", { name: "Restaurar" }).click();
+  await page.keyboard.press("Escape");
   await page
     .getByRole("button", { name: "Suscripciones", exact: true })
     .click();
@@ -238,6 +253,7 @@ for (const lang of ["es", "en"] as const)
     await page
       .getByRole("button", { name: es ? "Restaurar" : "Restore", exact: true })
       .click();
+    await page.keyboard.press("Escape");
     await page
       .getByRole("button", {
         name: es ? "Suscripciones" : "Subscriptions",
@@ -317,15 +333,14 @@ test("scenario preview, rates, selective save and recommendation conflicts", asy
   await page.goto("/preview#files");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
-  await page
-    .getByLabel("CSV / JSON")
-    .setInputFiles({
-      name: "backup.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(book)),
-    });
+  await page.getByLabel("CSV / JSON").setInputFiles({
+    name: "backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(book)),
+  });
   page.once("dialog", (x) => x.accept());
   await button("Restaurar").click();
+  await page.keyboard.press("Escape");
   await button("Ahorro").click();
   const apply = button("Aplicar cambios");
   await expect(apply).toBeDisabled();
@@ -376,11 +391,75 @@ test("scenario preview, rates, selective save and recommendation conflicts", asy
   await page.screenshot({ path: "test-results/scenario320.png" });
 });
 
-test("Google only, missing configuration returns to the same origin",async ({page,request})=>{
+test("Google only, missing configuration returns to the same origin", async ({
+  page,
+  request,
+}) => {
   await page.goto("/");
-  await page.getByRole("link",{name:"Continuar con Google"}).click();
-  await expect(page.getByRole("alert")).toContainText("Google no está disponible");
+  await page.getByRole("link", { name: "Continuar con Google" }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Google no está disponible",
+  );
   expect(new URL(page.url()).origin).toBe("http://127.0.0.1:3198");
-  const callback=await request.get("/auth/callback?next=https://invalid.example",{maxRedirects:0});
-  expect(callback.headers().location).toBe("http://127.0.0.1:3198/?error=google");
+  const callback = await request.get(
+    "/auth/callback?next=https://invalid.example",
+    { maxRedirects: 0 },
+  );
+  expect(callback.headers().location).toBe(
+    "http://127.0.0.1:3198/?error=google",
+  );
 });
+for (const width of [320, 390, 1440])
+  test("panel workflows " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const button = (name: string) =>
+      page.getByRole("button", { name, exact: true });
+    const capture = async (name: string) => {
+      await page.screenshot({ path: "test-results/" + name + width + ".png" });
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(width);
+    };
+    await page.goto("/preview#subs");
+    await button("Netflix").waitFor();
+    await capture("catalog");
+    await page.getByLabel("Buscar plataforma").fill("spotify");
+    await button("Spotify").click();
+    await capture("form");
+    await page.getByLabel("Precio", { exact: true }).fill("9,99");
+    await button("Cambiar plataforma").click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Netflix" })
+      .click();
+    await expect(page.getByLabel("Precio", { exact: true })).toHaveValue(
+      "9,99",
+    );
+    await button("Guardar").click();
+    await expect(page.locator(".service")).toContainText("9,99");
+    await button("Filtros").click();
+    await page
+      .getByRole("combobox", { name: "Estado", exact: true })
+      .selectOption("paused");
+    await button("Quitar filtros").click();
+    await expect(page.locator(".service")).toHaveCount(1);
+    await capture("filters");
+    await button("Calendario").click();
+    await capture("month");
+    await button("Agenda").click();
+    await expect(page.locator(".agenda-days")).toContainText("Netflix");
+    await button("Notificaciones").click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await button("Perfil").click();
+    await page.locator(".pop button").first().click();
+    await capture("settings");
+    await button("Cuenta y seguridad").click();
+    await button("Retomar introducción").click();
+    await capture("welcome");
+    await button("Continuar").click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    if (width < 961) await button("Más").click();
+    await button("Presupuesto").click();
+    await capture("budget");
+  });

@@ -16,7 +16,7 @@ import {
 import { type ScenarioRow, scenario, changeCurrency } from "@/lib/scenario";
 import { events } from "@/lib/insights";
 import { download, csv, ics } from "@/lib/export";
-import { Field, Check } from "./ui";
+import { Field, Check, Logo } from "./ui";
 import { Badge } from "./subscriptions";
 import {
   ArrowRight,
@@ -227,16 +227,42 @@ export function Dashboard({
   }));
   return (
     <div className="stack">
-      {!b.subscriptions.length && (
-        <div className="card line">
-          <h2>
-            {t("Empieza con tu primer servicio|Start with your first service")}
-          </h2>
-          <button className="primary" onClick={() => c.edit()}>
-            <Plus />
-            {t("Añadir|Add")}
-          </button>
-        </div>
+      {!stats && !b.subscriptions.length && (
+        <section className="card welcome-hero">
+          <div>
+            <small>
+              <Layers3 />
+              {t("Primeros pasos|Getting started")}
+            </small>
+            <h2>
+              {t(
+                "Todas tus suscripciones, en un solo lugar.|All your subscriptions in one place.",
+              )}
+            </h2>
+            <p>
+              {t(
+                "Empieza con un servicio para ver cuánto pagas al mes y cuándo llega el próximo cobro.|Start with a service to see your monthly cost and next payment date.",
+              )}
+            </p>
+            <button className="primary" onClick={() => c.go("subs")}>
+              {t("Ir a suscripciones|Go to subscriptions")}
+              <ArrowRight />
+            </button>
+          </div>
+          <div aria-hidden className="orbit">
+            {[
+              "Spotify",
+              "Netflix",
+              "YouTube Premium",
+              "Notion",
+              "Dropbox",
+              "Figma",
+            ].map((name) => (
+              <Logo name={name} key={name} />
+            ))}
+            <img src="/mark.svg" alt="" />
+          </div>
+        </section>
       )}
       <Tiles values={values} />
       <div className="row">
@@ -403,103 +429,196 @@ export function Calendar({ c }: { c: Context }) {
       x.value,
       "currency" in x ? (x.currency as Sub["currency"]) : x.s.currency,
     );
+  const [picked, selectDay] = useState("");
+  const focus = dates.includes(picked) ? picked : "";
+  const title = (date: string, options: Intl.DateTimeFormatOptions) =>
+    new Date(date).toLocaleDateString(p.lang, { ...options, timeZone: "UTC" });
+  const eventList = (day: string) => all.filter((x) => x.date === day);
+  const agenda = (day: string) => (
+    <div className="agenda-block" key={day}>
+      <h3>{title(day, { weekday: "long", day: "numeric", month: "long" })}</h3>
+      {eventList(day).map((x, i) => (
+        <button className="entry" key={i} onClick={() => c.edit(x.s)}>
+          <Badge s={x.s} c={c} />
+          <span>
+            {x.s.name}
+            <small>{t(x.type)}</small>
+          </span>
+          <b>{x.value.gt(0) && price(x)}</b>
+        </button>
+      ))}
+      {!eventList(day).length && (
+        <p>{t("Sin eventos este día.|No events this day.")}</p>
+      )}
+    </div>
+  );
+  const visible = dates.filter((x) => eventList(x).length);
   return (
     <div className="stack">
-      <div className="row">
-        <Field
-          label={t("Vista|View")}
-          value={view}
-          options={["month", "week", "annual", "agenda"].map((x) => [x, t(x)])}
-          on={set}
-        />
-        <Field
-          label={t("categories")}
-          value={cat}
-          on={filter}
-          options={["", ...c.cats].map((x) => [x, x || t("Todas|All")])}
-        />
-        <button
-          onClick={() =>
-            download(
-              "subly.ics",
-              ics(
-                all.map((x, i) => ({
-                  name: x.s.name + " · " + t(x.type) + " " + price(x),
-                  date: x.date,
-                  id: x.s.id + "-" + x.type + "-" + i,
-                })),
-              ),
-              "text/calendar",
-            )
-          }
-        >
-          ICS
-        </button>
-      </div>
-      <div className="line">
-        <button aria-label={t("Anterior|Previous")} onClick={() => shift(-1)}>
-          <ChevronLeft />
-        </button>
-        <b>
-          {fmt(from)} · {t("forecast")} {total("")}
-        </b>
-        <button aria-label={t("Siguiente|Next")} onClick={() => shift(1)}>
-          <ChevronRight />
-        </button>
-      </div>
-      <div
-        className={year ? "grid3" : view === "agenda" ? "stack" : "calendar"}
-      >
-        {dates.map((day, i) => {
-          const rows = all.filter((x) => x.date.startsWith(day));
-          if (view === "agenda" && !rows.length) return null;
-          return (
-            <article
-              className="card"
-              key={day}
-              style={
-                !i && !year && view !== "agenda"
-                  ? {
-                      gridColumnStart:
-                        1 +
-                        ((new Date(day).getUTCDay() + 7 - Number(p.first)) % 7),
-                    }
-                  : undefined
-              }
+      <div className="line period-tools">
+        <div className="switcher">
+          {["month", "week", "annual", "agenda"].map((k) => (
+            <button
+              key={k}
+              aria-pressed={view === k}
+              onClick={() => {
+                set(k);
+                selectDay("");
+              }}
             >
-              {year ? (
-                <button
-                  onClick={() => {
-                    move(day + "-01");
-                    set("month");
-                  }}
-                >
-                  {day}
-                </button>
-              ) : (
-                <b>
-                  {new Date(day).toLocaleDateString(p.lang, {
-                    day: "numeric",
-                    weekday: "short",
-                    timeZone: "UTC",
-                  })}
-                </b>
-              )}
-              <small>{total(day)}</small>
-              {!year &&
-                rows.map((x, j) => (
-                  <button className="event" key={j} onClick={() => c.edit(x.s)}>
-                    <Badge s={x.s} c={c} />
-                    {x.s.name} · {t(x.type)} {x.value.gt(0) && price(x)}
-                  </button>
-                ))}
-            </article>
-          );
-        })}
+              {t(k)}
+            </button>
+          ))}
+        </div>
+        <div className="row">
+          <Field
+            label={t("Categoría|Category")}
+            value={cat}
+            on={filter}
+            options={["", ...c.cats].map((x) => [x, x || t("Todas|All")])}
+          />
+          <button
+            onClick={() =>
+              download(
+                "subly.ics",
+                ics(
+                  all.map((x, i) => ({
+                    name: x.s.name + " · " + t(x.type) + " " + price(x),
+                    date: x.date,
+                    id: x.s.id + "-" + x.type + "-" + i,
+                  })),
+                ),
+                "text/calendar",
+              )
+            }
+          >
+            ICS
+          </button>
+        </div>
       </div>
-      {!all.length && (
-        <p>{t("Sin eventos en este periodo.|No events in this period.")}</p>
-      )}
+      <section className="card planner">
+        <div className="line date-heading">
+          <div>
+            <h2>
+              {year
+                ? from.slice(0, 4)
+                : week
+                  ? fmt(from) + " – " + fmt(plus(until, -1))
+                  : title(from, { month: "long", year: "numeric" })}
+            </h2>
+            <small>
+              {t("forecast")} · {c.missing ? "—" : total("")}
+            </small>
+          </div>
+          <div className="row">
+            <button
+              aria-label={t("Anterior|Previous")}
+              onClick={() => shift(-1)}
+            >
+              <ChevronLeft />
+            </button>
+            <button
+              onClick={() => {
+                move(d);
+                selectDay(d);
+              }}
+            >
+              {t("Hoy|Today")}
+            </button>
+            <button aria-label={t("Siguiente|Next")} onClick={() => shift(1)}>
+              <ChevronRight />
+            </button>
+          </div>
+        </div>
+        {year ? (
+          <div className="grid3">
+            {dates.map((day) => (
+              <button
+                className="year-month"
+                key={day}
+                onClick={() => {
+                  move(day + "-01");
+                  set("month");
+                  selectDay("");
+                }}
+              >
+                {title(day + "-01", { month: "long" })}
+                <b>{c.missing ? "—" : total(day)}</b>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <>
+            {view !== "agenda" && (
+              <div className="calendar">
+                {Array.from({ length: 7 }, (_, i) => (
+                  <small key={i}>
+                    {title(plus("2024-01-07", i + Number(p.first)), {
+                      weekday: "short",
+                    })}
+                  </small>
+                ))}
+                {dates.map((day, i) => {
+                  const rows = eventList(day);
+                  return (
+                    <button
+                      key={day}
+                      className={"day-cell " + (day === d ? "today" : "")}
+                      aria-pressed={focus === day}
+                      aria-label={
+                        fmt(day) +
+                        " · " +
+                        rows.length +
+                        " " +
+                        t("eventos|events")
+                      }
+                      onClick={() => selectDay(day === focus ? "" : day)}
+                      style={
+                        !i
+                          ? {
+                              gridColumnStart:
+                                1 +
+                                ((new Date(day).getUTCDay() +
+                                  7 -
+                                  Number(p.first)) %
+                                  7),
+                            }
+                          : undefined
+                      }
+                    >
+                      <span>{Number(day.slice(-2))}</span>
+                      {rows.slice(0, 2).map((x, j) => (
+                        <span
+                          className={"cal-item " + x.type}
+                          key={j}
+                          title={x.s.name + " · " + t(x.type) + " " + price(x)}
+                        >
+                          <Badge s={x.s} c={c} />
+                          <span>{x.s.name}</span>
+                        </span>
+                      ))}
+                      {rows.length > 2 && <small>+{rows.length - 2}</small>}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {focus && view !== "agenda" ? (
+              <div className="day-focus">
+                <button className="plain more" onClick={() => selectDay("")}>
+                  {t("Ver todo el periodo|View full period")}
+                </button>
+                {agenda(focus)}
+              </div>
+            ) : (
+              <div className="agenda-days">{visible.map(agenda)}</div>
+            )}
+          </>
+        )}
+        {!all.length && !focus && (
+          <p>{t("Sin eventos en este periodo.|No events in this period.")}</p>
+        )}
+      </section>
     </div>
   );
 }
@@ -741,20 +860,47 @@ export function Budgets({ c }: { c: Context }) {
     .slice()
     .sort((a, b) => b.date.localeCompare(a.date));
   function bar(label: string, x: InstanceType<typeof D>, max: string) {
+    const limit = new D(max),
+      left = limit.minus(x);
     return (
-      <div key={label}>
-        <p>
-          {label} · {money(x)} / {money(max)}
-        </p>
-        <progress value={+x} max={+max || 1} />
+      <div key={label} className="meter">
+        <div className="line">
+          <b>{label}</b>
+          <small>{limit.gt(0) ? money(limit) : t("Sin límite|No limit")}</small>
+        </div>
+        <strong>{c.missing ? "—" : money(x)}</strong>
+        {!c.missing && limit.gt(0) && (
+          <>
+            <progress
+              aria-label={label}
+              value={+x}
+              max={+limit}
+              className={left.lt(0) ? "exceeded" : ""}
+            />
+            <small className={left.lt(0) ? "danger" : ""}>
+              {left.lt(0) ? t("Exceso|Over budget") : t("Disponible|Remaining")}{" "}
+              · {money(left.abs())}
+            </small>
+          </>
+        )}
       </div>
     );
   }
   return (
     <div className="stack">
-      <section className="card">
-        {bar(t("monthly"), total, v.budget)}
-        {bar(t("year"), total.mul(12), v.yearly)}
+      <div className="grid2 budget-summary">
+        <section className="card">
+          {bar(t("Coste mensual|Monthly cost"), total, b.settings.budget)}
+        </section>
+        <section className="card">
+          {bar(
+            t("Proyección anual|Annual projection"),
+            total.mul(12),
+            b.settings.yearly,
+          )}
+        </section>
+      </div>
+      <div className="grid3 category-bars">
         {[...new Set(history.map((x) => x.category).filter(Boolean))].map((k) =>
           bar(
             k,
@@ -766,66 +912,92 @@ export function Budgets({ c }: { c: Context }) {
             history.find((x) => x.category === k)!.amount,
           ),
         )}
-      </section>
-      <form
-        className="card"
-        onSubmit={(e) => {
-          e.preventDefault();
-          send({ op: "settings", item: v });
-        }}
-      >
-        <div className="grid2">
-          {(["budget", "yearly", "goal", "reduce"] as const).map((k, i) => (
-            <Field
-              key={k}
-              label={t(
-                [
-                  "monthly",
-                  "year",
-                  "Objetivo de ahorro|Savings goal",
-                  "Reducción %|Reduction %",
-                ][i],
-              )}
-              value={v[k]}
-              on={(x) => set({ ...v, [k]: x })}
-            />
-          ))}
+      </div>
+      <div className="grid2 budget-forms">
+        <form
+          className="card"
+          onSubmit={(e) => {
+            e.preventDefault();
+            send({ op: "settings", item: v });
+          }}
+        >
+          <h3>{t("Límites y objetivos|Limits and goals")}</h3>
+          <small>
+            {t(
+              "En tu moneda principal. Usa 0 para quitar un límite.|In your main currency. Enter 0 to remove a limit.",
+            )}
+          </small>
+          <div className="grid2">
+            {(["budget", "yearly", "goal", "reduce"] as const).map((k, i) => (
+              <Field
+                key={k}
+                label={t(
+                  [
+                    "monthly",
+                    "year",
+                    "Objetivo de ahorro|Savings goal",
+                    "Reducción %|Reduction %",
+                  ][i],
+                )}
+                value={v[k]}
+                on={(x) => set({ ...v, [k]: x.replace(",", ".") })}
+              />
+            ))}
+          </div>
+          <button
+            className="primary"
+            disabled={[v.budget, v.yearly, v.goal, v.reduce].some(
+              (x) => !amount.safeParse(x).success,
+            )}
+          >
+            {t("Guardar|Save")}
+          </button>
+        </form>
+        <div className="card stack">
+          <h3>{t("Límite por categoría|Category limit")}</h3>
+          <small>
+            {t(
+              "Compara una categoría con su límite mensual.|Compare a category with its monthly limit.",
+            )}
+          </small>
+          <Field
+            label={t("Categoría|Category")}
+            value={category}
+            options={cats.map((x) => [x, x])}
+            on={choose}
+          />
+          <Field
+            label={v.currency}
+            value={cap}
+            on={(x) => change(x.replace(",", "."))}
+          />
+          <button
+            disabled={!amount.safeParse(cap).success}
+            onClick={() =>
+              send({
+                op: "budget",
+                item: budget.parse({
+                  id: uuid(),
+                  date: d,
+                  category,
+                  amount: cap,
+                }),
+              })
+            }
+          >
+            {t("Guardar|Save")}
+          </button>
         </div>
-        <button
-          disabled={[v.budget, v.yearly, v.goal, v.reduce].some(
-            (x) => !amount.safeParse(x).success,
-          )}
-        >
-          {t("Guardar|Save")}
-        </button>
-      </form>
-      <div className="card row">
-        <Field
-          label={t("categories")}
-          value={category}
-          options={cats.map((x) => [x, x])}
-          on={choose}
-        />
-        <Field label={v.currency} value={cap} on={change} />
-        <button
-          disabled={!amount.safeParse(cap).success}
-          onClick={() =>
-            send({
-              op: "budget",
-              item: budget.parse({
-                id: uuid(),
-                date: d,
-                category,
-                amount: cap,
-              }),
-            })
-          }
-        >
-          {t("Guardar|Save")}
-        </button>
       </div>
       <section className="card">
         <h2>{t("Historial de presupuestos|Budget history")}</h2>
+        {!history.length && (
+          <p>
+            {t(
+              "Aún no has fijado límites por categoría.|No category limits yet.",
+            )}
+          </p>
+        )}
         {history.map((x) => (
           <p key={x.id}>
             {x.date} · {x.category} · {money(x.amount)}

@@ -1,5 +1,6 @@
 import { GeistSans } from "geist/font/sans";
 import "./style.css";
+import "./panel.css";
 export const metadata = {
   title: "Subly · Tus suscripciones",
   description: "Gestiona pagos recurrentes y descubre cómo ahorrar.",

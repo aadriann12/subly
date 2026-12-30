@@ -11,9 +11,14 @@ export function Brand() {
   );
 }
 export function Logo({ name, url }: { name: string; url?: string }) {
-  const icon = (icons as Record<string, string[]>)[name];
+  const icon = Object.hasOwn(icons, name)
+    ? (icons as Record<string, string[]>)[name]
+    : undefined;
   return (
-    <span aria-hidden className={"logo " + (name === "Netflix" ? "black" : "")}>
+    <span
+      aria-hidden
+      className={"logo " + (["Netflix", "DAZN"].includes(name) ? "black" : "")}
+    >
       {url ? (
         <img alt="" src={url} />
       ) : name === "Figma" ? (
@@ -37,7 +42,7 @@ export function Logo({ name, url }: { name: string; url?: string }) {
           <path d={icon[0]} />
         </svg>
       ) : (
-        name.slice(0, 2).toUpperCase()
+        name.slice(0, 2).toUpperCase() || "+"
       )}
     </span>
   );
@@ -83,6 +88,7 @@ export function Field({
   type = "text",
   list,
   required = false,
+  inputMode,
   options,
 }: {
   label: string;
@@ -91,6 +97,7 @@ export function Field({
   type?: string;
   list?: string;
   required?: boolean;
+  inputMode?: "decimal";
   options?: [string, string][];
 }) {
   return (
@@ -106,6 +113,7 @@ export function Field({
         </select>
       ) : (
         <input
+          inputMode={inputMode}
           required={required}
           type={type}
           list={list}

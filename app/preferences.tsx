@@ -1,7 +1,17 @@
 import { useState } from "react";
-import { type Context, uuid, newSub } from "@/lib/client";
-import { type Rates, settings, sub, method } from "@/lib/model";
+import { type Context, uuid } from "@/lib/client";
+import { type Rates, settings, method } from "@/lib/model";
 import { Field, Check } from "./ui";
+import {
+  Bell,
+  UserRound,
+  Paintbrush,
+  SlidersHorizontal,
+  Globe2,
+  ShieldCheck,
+  ChevronRight,
+  LayoutDashboard,
+} from "lucide-react";
 import { notices } from "@/lib/insights";
 export function Preferences({
   c,
@@ -14,9 +24,9 @@ export function Preferences({
   finish?: () => void;
   welcome?: () => void;
 }) {
-  const { b, p, t, send, preview } = c;
+  const { p, t, send, preview } = c;
   const [v, set] = useState(p),
-    [selected, choose] = useState<Record<string, string>>({}),
+    [section, change] = useState("profile"),
     [msg, error] = useState("");
   function field(k: keyof typeof p, label: string, opts?: string[]) {
     return (
@@ -67,263 +77,306 @@ export function Preferences({
       );
     }
   }
+  const sections = [
+    ["profile", "Perfil y región|Profile and region", UserRound],
+    ["appearance", "Apariencia|Appearance", Paintbrush],
+    ["modules", "Panel de inicio|Dashboard", LayoutDashboard],
+    [
+      "organize",
+      "Categorías y etiquetas|Categories and tags",
+      SlidersHorizontal,
+    ],
+    ["alerts", "alerts", Bell],
+    ["rates", "Tipos de cambio|Exchange rates", Globe2],
+    ["privacy", "Cuenta y seguridad|Account and security", ShieldCheck],
+  ] as const;
+  const current = finish ? "profile" : section;
   return (
-    <div className="stack">
-      <form
-        className="card"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const data = settings.safeParse({ ...v, done: true });
-          const items = Object.entries(selected).map(([name, price]) =>
-            sub.safeParse({
-              ...newSub(v, name),
-              price,
-              category: b.providers.find((x) => x.name === name)?.category,
-            }),
-          );
-          if (!data.success || items.some((x) => !x.success))
-            return error(
-              t(
-                "Revisa importes, zona y avisos.|Check amounts, timezone and alerts.",
-              ) +
-                " " +
-                (!data.success ? data.error.issues[0]?.path.join(".") : ""),
-            );
-          if (
-            await send({
-              op: "settings",
-              item: data.data,
-              items: items.map((x) => x.data!),
-            })
-          )
-            finish?.();
-        }}
-      >
-        <div className="grid2">
-          {field("name", "Nombre|Name")}
-          {field("country", "País|Country")}
-          {field("currency", "currency", ["EUR", "USD", "GBP"])}
-          {field("lang", "Idioma|Language", ["es", "en"])}
-          {field(
-            "zone",
-            "Zona horaria|Time zone",
-            Intl.supportedValuesOf("timeZone").concat("UTC"),
+    <div className={finish ? "welcome" : "settings-layout"}>
+      {finish ? (
+        <p>
+          {t(
+            "Confirma tu nombre y moneda. Podrás cambiarlo todo más tarde en Configuración.|Check your name and currency. You can change everything later in Settings.",
           )}
-          {field("budget", "Presupuesto mensual|Monthly budget")}
+        </p>
+      ) : (
+        <div className="settings-nav">
+          {sections.map(([key, label, Icon]) => (
+            <button
+              key={key}
+              aria-pressed={section === key}
+              onClick={() => change(key)}
+            >
+              <Icon />
+              {t(label)}
+              <ChevronRight />
+            </button>
+          ))}
         </div>
-        <div className="row">
-          {check("email", "Correo|Email")}
-          {check("weekly", "Resumen semanal|Weekly digest")}
-          {check("monthly", "Resumen mensual|Monthly digest")}
-        </div>
-        {finish ? (
-          <>
-            <h3>
-              {t(
-                "Primeros servicios · mensuales desde hoy|First services · monthly from today",
-              )}
-            </h3>
-            <div className="grid2">
-              {b.providers
-                .slice()
-                .sort((x, y) => x.name.localeCompare(y.name))
-                .filter((x) =>
-                  [
-                    "Netflix",
-                    "Spotify",
-                    "YouTube Premium",
-                    "ChatGPT",
-                    "Disney+",
-                    "Prime Video",
-                    "Claude",
-                    "Apple Music",
-                  ].includes(x.name),
-                )
-                .map((x) => (
-                  <div key={x.name}>
-                    <Check
-                      label={x.name}
-                      value={x.name in selected}
-                      on={(on) => {
-                        const values = { ...selected };
-                        if (on) values[x.name] = "";
-                        else delete values[x.name];
-                        choose(values);
-                      }}
-                    />
-                    {x.name in selected && (
-                      <Field
-                        required
-                        label={v.currency}
-                        value={selected[x.name]}
-                        on={(price) => choose({ ...selected, [x.name]: price })}
-                      />
-                    )}
-                  </div>
-                ))}
+      )}
+      <div className="stack">
+        <form
+          className="card"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const data = settings.safeParse({ ...v, done: true });
+            if (!data.success)
+              return error(
+                t(
+                  "Revisa importes, zona y avisos.|Check amounts, timezone and alerts.",
+                ) +
+                  " " +
+                  (!data.success ? data.error.issues[0]?.path.join(".") : ""),
+              );
+            if (
+              await send({
+                op: "settings",
+                item: data.data,
+                items: [],
+              })
+            )
+              finish?.();
+          }}
+        >
+          {!finish && <h2>{t(sections.find((x) => x[0] === current)![1])}</h2>}
+          {current === "profile" && (
+            <>
+              <div className="grid2">
+                {field("name", "Nombre|Name")}
+                {field("currency", "currency", ["EUR", "USD", "GBP"])}
+              </div>
+              <details open={!finish}>
+                <summary>{t("Idioma y región|Language and region")}</summary>
+                <div className="grid2">
+                  {field("country", "País|Country")}
+                  {field("lang", "Idioma|Language", ["es", "en"])}
+                  {field(
+                    "zone",
+                    "Zona horaria|Time zone",
+                    Intl.supportedValuesOf("timeZone").concat("UTC"),
+                  )}
+                  {field("format", "Fecha|Date", ["local", "ISO"])}
+                  <Field
+                    label={t("Primer día de la semana|First day of week")}
+                    value={v.first}
+                    options={[
+                      ["1", t("Lunes|Monday")],
+                      ["0", t("Domingo|Sunday")],
+                    ]}
+                    on={(x) => set({ ...v, first: x as "0" | "1" })}
+                  />
+                </div>
+              </details>
+            </>
+          )}
+          {current === "appearance" && (
+            <div className="swatches">
+              {(["system", "light", "dark"] as const).map((theme) => (
+                <button
+                  type="button"
+                  className={theme}
+                  key={theme}
+                  aria-pressed={theme === v.theme}
+                  onClick={() => set({ ...v, theme })}
+                >
+                  <i />
+                  {t(theme)}
+                </button>
+              ))}
             </div>
-          </>
-        ) : (
-          <>
-            <div className="grid2">
-              {field("theme", "Tema|Theme", ["system", "dark", "light"])}
-              {field("format", "Fecha|Date", ["local", "ISO"])}
-              <Field
-                label={t("Primer día|First day")}
-                value={v.first}
-                options={[
-                  ["1", t("Lunes|Monday")],
-                  ["0", t("Domingo|Sunday")],
-                ]}
-                on={(x) => set({ ...v, first: x as "0" | "1" })}
-              />
-              {field("categories", "Categorías · a,b|Categories · a,b")}
-              {field("tags", "Etiquetas · a,b|Tags · a,b")}
+          )}
+          {current === "organize" && (
+            <>
+              <p>
+                {t("Separa los nombres con comas.|Separate names with commas.")}
+              </p>
+              {field("categories", "Categorías|Categories")}
+              {field("tags", "Etiquetas|Tags")}
+            </>
+          )}
+          {current === "alerts" && (
+            <>
+              {check("email", "Correo|Email")}
+              {check("weekly", "Resumen semanal|Weekly digest")}
+              {check("monthly", "Resumen mensual|Monthly digest")}
+              {check("push", "Notificaciones push|Push notifications")}
               {field(
                 "days",
                 "Días antes · 0,1,3,7,15,30|Days before · 0,1,3,7,15,30",
               )}
-              {field("thresholds", "Avisos %|Thresholds %")}
-            </div>
-            {check("push", "Push")}
-            <h3>{t("Cambio · unidades por EUR|Rates · units per EUR")}</h3>
-            <p>
-              {fx.day
-                ? "BCE / ECB · " +
-                  fx.day +
-                  " · USD " +
-                  fx.rates.USD +
-                  " · GBP " +
-                  fx.rates.GBP
-                : t(
-                    "Sin cambio automático disponible|Automatic rates unavailable",
-                  )}
-            </p>
-            <div className="grid3">
-              {(["USD", "GBP"] as const).map((k) => (
-                <Field
-                  key={k}
-                  label={k}
-                  value={v.manual[k] || ""}
-                  on={(x) =>
-                    set({ ...v, manual: { ...v.manual, [k]: x || undefined } })
-                  }
-                />
-              ))}
-              <Field
-                label={t(
-                  "Fecha manual · vacía para BCE|Manual date · clear for ECB",
-                )}
-                type="date"
-                value={v.rateDate}
-                on={(rateDate) => set({ ...v, rateDate })}
-              />
-            </div>
-            <h3>{t("Módulos del panel|Dashboard modules")}</h3>
-            {Array.from(
-              new Set<(typeof v.modules)[number]>([
-                ...v.modules,
-                "trend",
-                "categories",
-                "upcoming",
-                "expensive",
-                "alerts",
-              ]),
-            ).map((k, i) => (
-              <div className="line" key={k}>
-                <Check
-                  label={t(k)}
-                  value={v.modules.includes(k)}
-                  on={(on) =>
-                    set({
-                      ...v,
-                      modules: on
-                        ? [...v.modules, k]
-                        : v.modules.filter((x) => x !== k),
-                    })
-                  }
-                />
-                {i > 0 && i < v.modules.length && (
-                  <button
-                    type="button"
-                    aria-label={t("Subir|Move up") + " " + t(k)}
-                    onClick={() => {
-                      const modules = [...v.modules];
-                      modules.splice(i, 1);
-                      modules.splice(i - 1, 0, k);
-                      set({ ...v, modules });
-                    }}
-                  >
-                    ↑
-                  </button>
-                )}
-              </div>
-            ))}
-          </>
-        )}
-        {msg && <p role="alert">{msg}</p>}
-        <div className="row">
-          <button className="primary">{t("Guardar|Save")}</button>
-          {finish && (
-            <button
-              type="button"
-              onClick={async () => {
-                if (await send({ op: "settings", item: { ...p, done: true } }))
-                  finish();
-              }}
-            >
-              {t("Omitir|Skip")}
-            </button>
-          )}
-        </div>
-      </form>
-      {!finish && (
-        <section className="card stack">
-          <button onClick={welcome}>
-            {t("Retomar introducción|Resume onboarding")}
-          </button>
-          <button onClick={() => c.go("files")}>{t("files")}</button>
-          {!preview && (
-            <>
-              <button onClick={push}>
-                {t(
-                  "Registrar este dispositivo para push|Register device for push",
-                )}
-              </button>
-              <button onClick={() => send({ op: "others" })}>
-                {t("Cerrar las demás sesiones|Sign out other sessions")}
-              </button>
-              <button
-                onClick={() => {
-                  const body = prompt(
-                    t(
-                      "Describe la incidencia sin datos financieros|Report an issue without financial details",
-                    ),
-                  );
-                  if (body) send({ op: "report", body });
-                }}
-              >
-                {t("Comunicar incidencia|Report issue")}
-              </button>
-              <button
-                className="danger"
-                onClick={() => {
-                  if (
-                    prompt(
-                      t(
-                        "Se borrará tu cuenta y los grupos que administras. Escribe DELETE|Erase account and owned groups. Type DELETE",
-                      ),
-                    ) === "DELETE"
-                  )
-                    send({ op: "erase", confirm: "DELETE" });
-                }}
-              >
-                {t("Eliminar cuenta|Delete account")}
-              </button>
+              {field(
+                "thresholds",
+                "Avisos de presupuesto (%)|Budget alerts (%)",
+              )}
             </>
           )}
-        </section>
-      )}
+          {current === "rates" && (
+            <>
+              <h3>{t("Cambio · unidades por EUR|Rates · units per EUR")}</h3>
+              <p>
+                {fx.day
+                  ? "BCE / ECB · " +
+                    fx.day +
+                    " · USD " +
+                    fx.rates.USD +
+                    " · GBP " +
+                    fx.rates.GBP
+                  : t(
+                      "Sin cambio automático disponible|Automatic rates unavailable",
+                    )}
+              </p>
+              <div className="grid3">
+                {(["USD", "GBP"] as const).map((k) => (
+                  <Field
+                    key={k}
+                    label={k}
+                    value={v.manual[k] || ""}
+                    on={(x) =>
+                      set({
+                        ...v,
+                        manual: { ...v.manual, [k]: x || undefined },
+                      })
+                    }
+                  />
+                ))}
+                <Field
+                  label={t(
+                    "Fecha manual · vacía para BCE|Manual date · clear for ECB",
+                  )}
+                  type="date"
+                  value={v.rateDate}
+                  on={(rateDate) => set({ ...v, rateDate })}
+                />
+              </div>
+            </>
+          )}
+          {current === "modules" && (
+            <>
+              <p>
+                {t(
+                  "Selecciona y ordena los módulos del resumen.|Choose and order your overview sections.",
+                )}
+              </p>
+              {Array.from(
+                new Set<(typeof v.modules)[number]>([
+                  ...v.modules,
+                  "trend",
+                  "categories",
+                  "upcoming",
+                  "expensive",
+                  "alerts",
+                ]),
+              ).map((k, i) => (
+                <div className="line" key={k}>
+                  <Check
+                    label={t(k)}
+                    value={v.modules.includes(k)}
+                    on={(on) =>
+                      set({
+                        ...v,
+                        modules: on
+                          ? [...v.modules, k]
+                          : v.modules.filter((x) => x !== k),
+                      })
+                    }
+                  />
+                  {i > 0 && i < v.modules.length && (
+                    <button
+                      type="button"
+                      aria-label={t("Subir|Move up") + " " + t(k)}
+                      onClick={() => {
+                        const modules = [...v.modules];
+                        modules.splice(i, 1);
+                        modules.splice(i - 1, 0, k);
+                        set({ ...v, modules });
+                      }}
+                    >
+                      ↑
+                    </button>
+                  )}
+                </div>
+              ))}
+            </>
+          )}
+          {msg && <p role="alert">{msg}</p>}
+          <div className="row">
+            {section !== "privacy" && (
+              <button className="primary">
+                {finish ? t("Continuar|Continue") : t("Guardar|Save")}
+              </button>
+            )}
+            {finish && (
+              <button
+                type="button"
+                onClick={async () => {
+                  if (
+                    await send({ op: "settings", item: { ...p, done: true } })
+                  )
+                    finish();
+                }}
+              >
+                {t("Omitir|Skip")}
+              </button>
+            )}
+          </div>
+        </form>
+        {!finish &&
+          (section === "privacy" || (section === "alerts" && !preview)) && (
+            <section className="card stack">
+              {section === "privacy" && (
+                <>
+                  <button onClick={welcome}>
+                    {t("Retomar introducción|Resume onboarding")}
+                  </button>
+                </>
+              )}
+              {!preview && (
+                <>
+                  {section === "alerts" ? (
+                    <button onClick={push}>
+                      {t(
+                        "Registrar este dispositivo para push|Register device for push",
+                      )}
+                    </button>
+                  ) : (
+                    <>
+                      <button onClick={() => send({ op: "others" })}>
+                        {t("Cerrar las demás sesiones|Sign out other sessions")}
+                      </button>
+                      <button
+                        onClick={() => {
+                          const body = prompt(
+                            t(
+                              "Describe la incidencia sin datos financieros|Report an issue without financial details",
+                            ),
+                          );
+                          if (body) send({ op: "report", body });
+                        }}
+                      >
+                        {t("Comunicar incidencia|Report issue")}
+                      </button>
+                      <button
+                        className="danger"
+                        onClick={() => {
+                          if (
+                            prompt(
+                              t(
+                                "Se borrará tu cuenta y los grupos que administras. Escribe DELETE|Erase account and owned groups. Type DELETE",
+                              ),
+                            ) === "DELETE"
+                          )
+                            send({ op: "erase", confirm: "DELETE" });
+                        }}
+                      >
+                        {t("Eliminar cuenta|Delete account")}
+                      </button>
+                    </>
+                  )}
+                </>
+              )}
+            </section>
+          )}
+      </div>
     </div>
   );
 }
@@ -449,7 +502,15 @@ export function Alerts({ c }: { c: Context }) {
         )}
       </div>
       {list.length ? (
-        list.map((x) => <p key={x}>{x}</p>)
+        list.map((x) => (
+          <div className="alert-line" key={x}>
+            <Bell />
+            <div>
+              <small>{x.slice(0, 10)}</small>
+              {x.slice(13)}
+            </div>
+          </div>
+        ))
       ) : (
         <p>{t("No hay avisos.|No alerts.")}</p>
       )}
