@@ -6,6 +6,7 @@ export function changes(old: Sub | undefined, s: Sub, zone: string) {
       "state",
       "plan",
       "period",
+      "interval",
       "currency",
       "archived",
       "next",

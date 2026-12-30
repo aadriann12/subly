@@ -29,6 +29,32 @@ const device = z.object({
     .max(1000),
   keys: z.object({ auth: z.string().max(100), p256dh: z.string().max(200) }),
 });
+const subMoneyFields = [
+  "price",
+  "tax",
+  "discount",
+  "annual",
+  "individual",
+] as const;
+const settingsMoneyFields = ["budget", "yearly", "goal", "reduce"] as const;
+function normalizeDecimal(v: unknown): unknown {
+  return typeof v === "string" && /^\d{1,9},\d{1,2}$/.test(v)
+    ? v.replace(",", ".")
+    : v;
+}
+function normalizeMoneyFields(
+  obj: unknown,
+  fields: readonly string[],
+): unknown {
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return obj;
+  const copy: Record<string, unknown> = { ...(obj as Record<string, unknown>) };
+  for (const k of fields) {
+    if (Object.prototype.hasOwnProperty.call(copy, k)) {
+      copy[k] = normalizeDecimal(copy[k]);
+    }
+  }
+  return copy;
+}
 const admin = z.discriminatedUnion("action", [
   z.object({ action: z.literal("suspend"), id, value: z.boolean() }),
   z.object({ action: z.literal("resolve"), id }),
@@ -37,7 +63,10 @@ const admin = z.discriminatedUnion("action", [
     action: z.literal("provider"),
     name,
     category: name,
-    domain: z.string().regex(/^[a-z0-9.-]+\.[a-z]+$/),
+    domain: z
+      .string()
+      .max(253)
+      .regex(/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/),
   }),
   z.object({
     action: z.literal("flag"),
@@ -78,14 +107,24 @@ function evaluate(
   const p = book.settings;
   switch (a.op) {
     case "save": {
-      const items = z.array(sub).min(1).max(500).parse(a.items);
+      const rawItems = Array.isArray(a.items)
+        ? a.items.map((x) => normalizeMoneyFields(x, subMoneyFields))
+        : a.items;
+      const items = z.array(sub).min(1).max(500).parse(rawItems);
       if (new Set(items.map((x) => x.id)).size !== items.length)
         throw Error("409");
+      if (
+        new Set([
+          ...book.subscriptions.map((x) => x.id.toLowerCase()),
+          ...items.map((x) => x.id),
+        ]).size > 5000
+      )
+        throw Error("400");
       return {
         items,
         events: items.flatMap((s) =>
           changes(
-            book.subscriptions.find((x) => x.id === s.id),
+            book.subscriptions.find((x) => x.id.toLowerCase() === s.id),
             s,
             p.zone,
           ),
@@ -98,21 +137,33 @@ function evaluate(
     case "removeMethod":
       return { id: id.parse(a.id) };
     case "payment":
-      return recordPayment(book, a.item);
+      return recordPayment(book, normalizeMoneyFields(a.item, ["amount"]));
     case "method":
       return method.parse(a.item);
     case "budget":
-      return budget.parse(a.item);
+      return budget.parse(normalizeMoneyFields(a.item, ["amount"]));
     case "decision":
       return decision.parse(a.item);
     case "settings": {
-      const value = settings.parse(a.item);
+      const value = settings.parse(
+        normalizeMoneyFields(a.item, settingsMoneyFields),
+      );
+      const rawItems = Array.isArray(a.items)
+        ? a.items.map((x) => normalizeMoneyFields(x, subMoneyFields))
+        : (a.items ?? []);
+      const items = z.array(sub).max(10).parse(rawItems);
+      if (new Set(items.map((x) => x.id)).size !== items.length)
+        throw Error("409");
+      if (
+        new Set([
+          ...book.subscriptions.map((x) => x.id.toLowerCase()),
+          ...items.map((x) => x.id),
+        ]).size > 5000
+      )
+        throw Error("400");
       return {
         value,
-        items: z
-          .array(sub)
-          .max(10)
-          .parse(a.items ?? []),
+        items,
         budget:
           p.budget === value.budget
             ? null

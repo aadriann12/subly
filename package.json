@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Gestión privada de suscripciones y gastos recurrentes",
   "scripts": {
-    "test": "vitest run tests/unit.test.ts tests/auth.test.ts",
+    "test": "vitest run tests/unit.test.ts tests/auth.test.ts tests/catalog.test.ts tests/domain.test.ts",
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
@@ -12,7 +12,9 @@
     "e2e": "playwright test",
     "integration": "vitest run tests/db.test.ts",
     "postgres": "sh tests/postgres.sh",
-    "rules": "tsc -p runtime/tsconfig.json && echo \"{\\\"type\\\":\\\"commonjs\\\"}\" >runtime/var/rules/package.json"
+    "rules": "tsc -p runtime/tsconfig.json && echo \"{\\\"type\\\":\\\"commonjs\\\"}\" >runtime/var/rules/package.json",
+    "catalog:sync": "node scripts/catalog.mjs",
+    "catalog:check": "node scripts/catalog.mjs --check"
   },
   "type": "module",
   "dependencies": {

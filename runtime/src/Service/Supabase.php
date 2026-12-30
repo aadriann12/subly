@@ -55,13 +55,21 @@ final readonly class Supabase
             ($user['app_metadata']['provider'] ?? null) !== 'google' ||
             ($user['app_metadata']['providers'] ?? []) !== ['google'] ||
             !in_array('oauth', array_column($claims['amr'] ?? [], 'method'), true)) {
+            error_log('subly.session.claims_rejected');
             throw new Problem(401);
         }
-        $row = $this->db->one('select * from sc.verify_session(?,?)', [$uid,$session]);
+        try {
+            $row = $this->db->one('select * from sc.verify_session(?,?)', [$uid,$session]);
+        } catch (\Throwable $error) {
+            error_log('subly.session.'.self::databaseFailure($error));
+            throw $error;
+        }
         if (!$row) {
+            error_log('subly.session.session_missing');
             throw new Problem(401);
         }
         if ($row['blocked']) {
+            error_log('subly.session.blocked');
             throw new Problem(403);
         }
         if (!$request->isMethodSafe()) {
@@ -76,6 +84,29 @@ final readonly class Supabase
             }
         }
         return new Account($uid, $row['is_admin'], $token);
+    }
+
+    // Only fixed labels may leave this method. PDO errors can contain credentials.
+    private static function databaseFailure(\Throwable $error): string
+    {
+        if ($error instanceof Problem) {
+            return 'database_config_or_role';
+        }
+        if (!$error instanceof \PDOException) {
+            return 'database_runtime';
+        }
+        $message = strtolower($error->getMessage());
+        return match (true) {
+            str_contains($message, 'password authentication failed') => 'database_password',
+            str_contains($message, 'tenant or user not found') => 'database_pool_user',
+            str_contains($message, 'certificate'), str_contains($message, 'ssl error') => 'database_tls',
+            str_contains($message, 'translate host name') => 'database_dns',
+            str_contains($message, 'timeout'), str_contains($message, 'timed out') => 'database_timeout',
+            str_contains($message, 'connection refused') => 'database_refused',
+            (string)$error->getCode() === '42501' => 'database_permissions',
+            (string)$error->getCode() === '42883' => 'database_function',
+            default => 'database_other',
+        };
     }
 
     public static function uuid(mixed $id): bool

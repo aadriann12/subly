@@ -31,7 +31,9 @@ with runtime as (
   ('Sin acceso directo del rol de servidor al libro privado', not exists (
     select from private_tables t cross join runtime r
     where t.relname in ('subscriptions','payments','subscription_events','payment_methods',
-      'budgets','savings_recommendations','user_settings','attachments','push_devices')
+      'budgets','savings_recommendations','user_settings','attachments','push_devices',
+      'categories','tags','reminders','subscription_price_history','subscription_tags',
+      'savings_goals','imports','shared_subscription_links','catalog_seed')
     and (has_any_column_privilege(r.oid,t.oid,'SELECT,INSERT,UPDATE')
       or has_table_privilege(r.oid,t.oid,'DELETE,TRUNCATE'))
   )),
@@ -45,6 +47,19 @@ with runtime as (
     and not has_function_privilege('authenticated','sc.verify_session(uuid,uuid)','EXECUTE')),
   ('Sin lectura directa de sesiones de Auth',
     not has_any_column_privilege('subly_runtime','auth.sessions','SELECT')),
+  ('Triggers de perfil y limpieza de adjuntos activos', exists (
+    select from pg_trigger t
+    join pg_class c on c.oid = t.tgrelid
+    join pg_namespace n on n.oid = c.relnamespace
+    where not t.tgisinternal and t.tgname = 'sc_new_user'
+      and n.nspname = 'auth' and c.relname = 'users'
+  ) and exists (
+    select from pg_trigger t
+    join pg_class c on c.oid = t.tgrelid
+    join pg_namespace n on n.oid = c.relnamespace
+    where not t.tgisinternal and t.tgname = 'attachment_cleanup'
+      and n.nspname = 'sc' and c.relname = 'attachments'
+  )),
   ('Bucket privado y tipos de justificante previstos', exists (
     select from storage.buckets where id='receipts' and name='receipts' and public is false
     and file_size_limit=2097152
