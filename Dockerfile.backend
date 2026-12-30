@@ -31,6 +31,11 @@ RUN composer dump-autoload --classmap-authoritative --no-dev --no-plugins --no-s
 FROM base AS api
 COPY --from=build /backend /backend
 COPY --from=build /app /app
+# Supabase pooler CA, scoped to PostgreSQL. Keep libpq verify-full.
+# https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt
+RUN echo "700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7  /app/config/supabase-root-2021.crt" | sha256sum -c - \
+ && cat /etc/ssl/certs/ca-certificates.crt /app/config/supabase-root-2021.crt > /app/postgres-ca.pem
+ENV PGSSLROOTCERT=/app/postgres-ca.pem
 COPY --from=rules /usr/local/bin/node /usr/local/bin/node
 COPY --from=rules /src/runtime/var/rules var/rules
 COPY --from=rules /src/node_modules/decimal.js node_modules/decimal.js

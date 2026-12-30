@@ -1,0 +1,3712 @@
+{
+  "generator": "scripts/catalog.mjs",
+  "simpleIconsVersion": "16.41.0",
+  "license": "CC0-1.0",
+  "trademarkNotice": "Simple Icons metadata and SVG paths are distributed under CC0-1.0 where noted. All brand names, logos, and trademarks remain the property of their respective owners; inclusion implies no endorsement, sponsorship, or commercial affiliation.",
+  "localOverrides": [
+    {
+      "name": "Figma",
+      "inCatalog": true,
+      "location": "app/ui.tsx",
+      "kind": "inline-svg",
+      "note": "Rendered inline as a multi-color mark in app/ui.tsx; also kept in lib/icons.json and counted only once in summary.realIcons."
+    },
+    {
+      "name": "Subly",
+      "inCatalog": false,
+      "location": "public/mark.svg",
+      "kind": "brand-asset",
+      "note": "Application mark; excluded from catalog coverage counts."
+    },
+    {
+      "name": "Google",
+      "inCatalog": false,
+      "location": "app/landing.tsx",
+      "kind": "inline-svg",
+      "note": "OAuth sign-in button mark; excluded from catalog coverage counts."
+    }
+  ],
+  "summary": {
+    "totalServices": 630,
+    "realIcons": 313,
+    "coveragePercent": 49.7,
+    "missingIcons": 317,
+    "legacyPreserved": 26,
+    "catalogBytes": 41757,
+    "catalogGzipBytes": 7757,
+    "iconsBytes": 289844,
+    "iconsGzipBytes": 122516,
+    "byCategory": {
+      "Vídeo": {
+        "total": 61,
+        "withIcon": 22,
+        "coveragePercent": 36.1
+      },
+      "Música": {
+        "total": 29,
+        "withIcon": 18,
+        "coveragePercent": 62.1
+      },
+      "Productividad": {
+        "total": 87,
+        "withIcon": 68,
+        "coveragePercent": 78.2
+      },
+      "Diseño": {
+        "total": 38,
+        "withIcon": 25,
+        "coveragePercent": 65.8
+      },
+      "Juegos": {
+        "total": 23,
+        "withIcon": 15,
+        "coveragePercent": 65.2
+      },
+      "Salud": {
+        "total": 45,
+        "withIcon": 8,
+        "coveragePercent": 17.8
+      },
+      "Telefonía": {
+        "total": 54,
+        "withIcon": 7,
+        "coveragePercent": 13
+      },
+      "Seguros": {
+        "total": 23,
+        "withIcon": 0,
+        "coveragePercent": 0
+      },
+      "Tecnología": {
+        "total": 102,
+        "withIcon": 93,
+        "coveragePercent": 91.2
+      },
+      "Educación": {
+        "total": 32,
+        "withIcon": 13,
+        "coveragePercent": 40.6
+      },
+      "Lectura": {
+        "total": 68,
+        "withIcon": 11,
+        "coveragePercent": 16.2
+      },
+      "Otros": {
+        "total": 68,
+        "withIcon": 33,
+        "coveragePercent": 48.5
+      }
+    }
+  },
+  "icons": {
+    "1Password": {
+      "source": "simple-icons",
+      "slug": "1password",
+      "version": "16.41.0",
+      "color": "#145FE4",
+      "pathBytes": 846,
+      "guidelines": "https://1password.com/press"
+    },
+    "500px": {
+      "source": "simple-icons",
+      "slug": "500px",
+      "version": "16.41.0",
+      "color": "#222222",
+      "pathBytes": 1546
+    },
+    "AT&T": {
+      "source": "simple-icons",
+      "slug": "atandt",
+      "version": "16.41.0",
+      "color": "#009FDB",
+      "pathBytes": 1328
+    },
+    "AdGuard": {
+      "source": "simple-icons",
+      "slug": "adguard",
+      "version": "16.41.0",
+      "color": "#68BC71",
+      "pathBytes": 259
+    },
+    "Airtable": {
+      "source": "simple-icons",
+      "slug": "airtable",
+      "version": "16.41.0",
+      "color": "#18BFFF",
+      "pathBytes": 540
+    },
+    "AllTrails": {
+      "source": "simple-icons",
+      "slug": "alltrails",
+      "version": "16.41.0",
+      "color": "#142800",
+      "pathBytes": 772
+    },
+    "Apple Arcade": {
+      "source": "simple-icons",
+      "slug": "applearcade",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 922
+    },
+    "Apple Music": {
+      "source": "simple-icons",
+      "slug": "applemusic",
+      "version": "16.41.0",
+      "color": "#FA243C",
+      "pathBytes": 1620,
+      "legacyPreserved": true
+    },
+    "Apple One": {
+      "source": "simple-icons",
+      "slug": "apple",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 541
+    },
+    "Apple TV+": {
+      "source": "simple-icons",
+      "slug": "appletv",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 812,
+      "legacyPreserved": true
+    },
+    "Appwrite": {
+      "source": "simple-icons",
+      "slug": "appwrite",
+      "version": "16.41.0",
+      "color": "#FD366E",
+      "pathBytes": 382,
+      "guidelines": "https://appwrite.io/assets"
+    },
+    "Asana": {
+      "source": "simple-icons",
+      "slug": "asana",
+      "version": "16.41.0",
+      "color": "#F06A6A",
+      "pathBytes": 332,
+      "guidelines": "https://asana.com/brand"
+    },
+    "Audible": {
+      "source": "simple-icons",
+      "slug": "audible",
+      "version": "16.41.0",
+      "color": "#F8991C",
+      "pathBytes": 530
+    },
+    "Audiomack": {
+      "source": "simple-icons",
+      "slug": "audiomack",
+      "version": "16.41.0",
+      "color": "#FFA200",
+      "pathBytes": 2116
+    },
+    "Autodesk": {
+      "source": "simple-icons",
+      "slug": "autodesk",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 191,
+      "guidelines": "https://brand.autodesk.com/brand-system/logo"
+    },
+    "BT": {
+      "source": "simple-icons",
+      "slug": "bt",
+      "version": "16.41.0",
+      "color": "#6400AA",
+      "pathBytes": 585
+    },
+    "Backblaze": {
+      "source": "simple-icons",
+      "slug": "backblaze",
+      "version": "16.41.0",
+      "color": "#E21E29",
+      "pathBytes": 1194,
+      "guidelines": "https://www.backblaze.com/company/news.html"
+    },
+    "Badoo": {
+      "source": "simple-icons",
+      "slug": "badoo",
+      "version": "16.41.0",
+      "color": "#783BF9",
+      "pathBytes": 403
+    },
+    "BandLab": {
+      "source": "simple-icons",
+      "slug": "bandlab",
+      "version": "16.41.0",
+      "color": "#F12C18",
+      "pathBytes": 505
+    },
+    "Bandcamp": {
+      "source": "simple-icons",
+      "slug": "bandcamp",
+      "version": "16.41.0",
+      "color": "#408294",
+      "pathBytes": 37
+    },
+    "Basecamp": {
+      "source": "simple-icons",
+      "slug": "basecamp",
+      "version": "16.41.0",
+      "color": "#1D2D35",
+      "pathBytes": 832
+    },
+    "Beatport Streaming": {
+      "source": "simple-icons",
+      "slug": "beatport",
+      "version": "16.41.0",
+      "color": "#01FF95",
+      "pathBytes": 832,
+      "guidelines": "https://support.beatport.com/hc/en-us/articles/4412316336404-Beatport-Logos-and-Images"
+    },
+    "Better Stack": {
+      "source": "simple-icons",
+      "slug": "betterstack",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 644
+    },
+    "Bitdefender": {
+      "source": "simple-icons",
+      "slug": "bitdefender",
+      "version": "16.41.0",
+      "color": "#ED1C24",
+      "pathBytes": 450
+    },
+    "Bitwarden": {
+      "source": "simple-icons",
+      "slug": "bitwarden",
+      "version": "16.41.0",
+      "color": "#175DDC",
+      "pathBytes": 599,
+      "guidelines": "https://bitwarden.com/brand"
+    },
+    "Blender Studio": {
+      "source": "simple-icons",
+      "slug": "blender",
+      "version": "16.41.0",
+      "color": "#E87D0D",
+      "pathBytes": 1183,
+      "guidelines": "https://www.blender.org/about/logo"
+    },
+    "Box": {
+      "source": "simple-icons",
+      "slug": "box",
+      "version": "16.41.0",
+      "color": "#0061D5",
+      "pathBytes": 928,
+      "guidelines": "https://www.box.com/en-gb/about-us/press"
+    },
+    "Brevo": {
+      "source": "simple-icons",
+      "slug": "brevo",
+      "version": "16.41.0",
+      "color": "#0B996E",
+      "pathBytes": 496
+    },
+    "Buffer": {
+      "source": "simple-icons",
+      "slug": "buffer",
+      "version": "16.41.0",
+      "color": "#231F20",
+      "pathBytes": 187
+    },
+    "Bunny.net": {
+      "source": "simple-icons",
+      "slug": "bunnydotnet",
+      "version": "16.41.0",
+      "color": "#FFAA49",
+      "pathBytes": 908
+    },
+    "Buy Me a Coffee": {
+      "source": "simple-icons",
+      "slug": "buymeacoffee",
+      "version": "16.41.0",
+      "color": "#FFDD00",
+      "pathBytes": 2456
+    },
+    "Cal.com": {
+      "source": "simple-icons",
+      "slug": "caldotcom",
+      "version": "16.41.0",
+      "color": "#292929",
+      "pathBytes": 1404
+    },
+    "Calendly": {
+      "source": "simple-icons",
+      "slug": "calendly",
+      "version": "16.41.0",
+      "color": "#006BFF",
+      "pathBytes": 1778,
+      "guidelines": "https://calendly.com/newsroom"
+    },
+    "Carrd": {
+      "source": "simple-icons",
+      "slug": "carrd",
+      "version": "16.41.0",
+      "color": "#596CAF",
+      "pathBytes": 1382
+    },
+    "Carrefour": {
+      "source": "simple-icons",
+      "slug": "carrefour",
+      "version": "16.41.0",
+      "color": "#004E9F",
+      "pathBytes": 955
+    },
+    "Channel 4": {
+      "source": "simple-icons",
+      "slug": "channel4",
+      "version": "16.41.0",
+      "color": "#AAFF89",
+      "pathBytes": 299,
+      "guidelines": "https://mediaassets.channel4.com/guidelines/guide/34286b7b-ea25-404d-a43b-e912fc85b0e0"
+    },
+    "Chess.com": {
+      "source": "simple-icons",
+      "slug": "chessdotcom",
+      "version": "16.41.0",
+      "color": "#81B64C",
+      "pathBytes": 538,
+      "guidelines": "https://www.chess.com/article/view/chess-com-brand-resources"
+    },
+    "Cinema 4D": {
+      "source": "simple-icons",
+      "slug": "cinema4d",
+      "version": "16.41.0",
+      "color": "#011A6A",
+      "pathBytes": 885
+    },
+    "CircleCI": {
+      "source": "simple-icons",
+      "slug": "circleci",
+      "version": "16.41.0",
+      "color": "#343434",
+      "pathBytes": 526
+    },
+    "Claude": {
+      "source": "simple-icons",
+      "slug": "claude",
+      "version": "16.41.0",
+      "color": "#D97757",
+      "pathBytes": 1811,
+      "legacyPreserved": true
+    },
+    "ClickHouse Cloud": {
+      "source": "simple-icons",
+      "slug": "clickhouse",
+      "version": "16.41.0",
+      "color": "#FFCC01",
+      "pathBytes": 132
+    },
+    "ClickUp": {
+      "source": "simple-icons",
+      "slug": "clickup",
+      "version": "16.41.0",
+      "color": "#7B68EE",
+      "pathBytes": 229
+    },
+    "Clockify": {
+      "source": "simple-icons",
+      "slug": "clockify",
+      "version": "16.41.0",
+      "color": "#03A9F4",
+      "pathBytes": 597
+    },
+    "Cloudflare": {
+      "source": "simple-icons",
+      "slug": "cloudflare",
+      "version": "16.41.0",
+      "color": "#F38020",
+      "pathBytes": 1064,
+      "guidelines": "https://www.cloudflare.com/trademark/"
+    },
+    "Cloudways": {
+      "source": "simple-icons",
+      "slug": "cloudways",
+      "version": "16.41.0",
+      "color": "#2C39BD",
+      "pathBytes": 1259
+    },
+    "Coda": {
+      "source": "simple-icons",
+      "slug": "coda",
+      "version": "16.41.0",
+      "color": "#F46A54",
+      "pathBytes": 458
+    },
+    "Codecademy": {
+      "source": "simple-icons",
+      "slug": "codecademy",
+      "version": "16.41.0",
+      "color": "#1F4056",
+      "pathBytes": 976
+    },
+    "Confluence": {
+      "source": "simple-icons",
+      "slug": "confluence",
+      "version": "16.41.0",
+      "color": "#172B4D",
+      "pathBytes": 617
+    },
+    "Contabo": {
+      "source": "simple-icons",
+      "slug": "contabo",
+      "version": "16.41.0",
+      "color": "#00AAEB",
+      "pathBytes": 862
+    },
+    "Contentful": {
+      "source": "simple-icons",
+      "slug": "contentful",
+      "version": "16.41.0",
+      "color": "#2478CC",
+      "pathBytes": 1801
+    },
+    "Coursera": {
+      "source": "simple-icons",
+      "slug": "coursera",
+      "version": "16.41.0",
+      "color": "#0056D2",
+      "pathBytes": 564,
+      "legacyPreserved": true
+    },
+    "Crehana": {
+      "source": "simple-icons",
+      "slug": "crehana",
+      "version": "16.41.0",
+      "color": "#4B22F4",
+      "pathBytes": 206
+    },
+    "Crunchyroll": {
+      "source": "simple-icons",
+      "slug": "crunchyroll",
+      "version": "16.41.0",
+      "color": "#FF5E00",
+      "pathBytes": 397
+    },
+    "CurseForge": {
+      "source": "simple-icons",
+      "slug": "curseforge",
+      "version": "16.41.0",
+      "color": "#F16436",
+      "pathBytes": 279
+    },
+    "Cursor": {
+      "source": "simple-icons",
+      "slug": "cursor",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 344
+    },
+    "DAZN": {
+      "source": "simple-icons",
+      "slug": "dazn",
+      "version": "16.41.0",
+      "color": "#F8F8F5",
+      "pathBytes": 2241
+    },
+    "Dashlane": {
+      "source": "simple-icons",
+      "slug": "dashlane",
+      "version": "16.41.0",
+      "color": "#0E353D",
+      "pathBytes": 1025
+    },
+    "DataCamp": {
+      "source": "simple-icons",
+      "slug": "datacamp",
+      "version": "16.41.0",
+      "color": "#03EF62",
+      "pathBytes": 309
+    },
+    "Databricks": {
+      "source": "simple-icons",
+      "slug": "databricks",
+      "version": "16.41.0",
+      "color": "#FF3621",
+      "pathBytes": 308,
+      "guidelines": "https://brand.databricks.com/Styleguide/Guide/"
+    },
+    "Datadog": {
+      "source": "simple-icons",
+      "slug": "datadog",
+      "version": "16.41.0",
+      "color": "#632CA6",
+      "pathBytes": 2887,
+      "guidelines": "https://www.datadoghq.com/about/resources/"
+    },
+    "DeepL": {
+      "source": "simple-icons",
+      "slug": "deepl",
+      "version": "16.41.0",
+      "color": "#0F2B46",
+      "pathBytes": 910
+    },
+    "Deezer": {
+      "source": "simple-icons",
+      "slug": "deezer",
+      "version": "16.41.0",
+      "color": "#A238FF",
+      "pathBytes": 1088,
+      "guidelines": "https://deezerbrand.com/document/37#/-/logo"
+    },
+    "Deliveroo Plus": {
+      "source": "simple-icons",
+      "slug": "deliveroo",
+      "version": "16.41.0",
+      "color": "#00CCBC",
+      "pathBytes": 479
+    },
+    "Der Spiegel": {
+      "source": "simple-icons",
+      "slug": "derspiegel",
+      "version": "16.41.0",
+      "color": "#E64415",
+      "pathBytes": 1386
+    },
+    "Deutschlandticket": {
+      "source": "simple-icons",
+      "slug": "deutschebahn",
+      "version": "16.41.0",
+      "color": "#F01414",
+      "pathBytes": 769
+    },
+    "DigitalOcean": {
+      "source": "simple-icons",
+      "slug": "digitalocean",
+      "version": "16.41.0",
+      "color": "#0080FF",
+      "pathBytes": 315,
+      "guidelines": "https://www.digitalocean.com/press/"
+    },
+    "Directus Cloud": {
+      "source": "simple-icons",
+      "slug": "directus",
+      "version": "16.41.0",
+      "color": "#263238",
+      "pathBytes": 1032
+    },
+    "Discord Nitro": {
+      "source": "simple-icons",
+      "slug": "discord",
+      "version": "16.41.0",
+      "color": "#5865F2",
+      "pathBytes": 1263,
+      "guidelines": "https://discord.com/branding",
+      "legacyPreserved": true,
+      "legacyKey": "Discord"
+    },
+    "DistroKid": {
+      "source": "simple-icons",
+      "slug": "distrokid",
+      "version": "16.41.0",
+      "color": "#231F20",
+      "pathBytes": 1384
+    },
+    "Docker": {
+      "source": "simple-icons",
+      "slug": "docker",
+      "version": "16.41.0",
+      "color": "#6172FF",
+      "pathBytes": 173,
+      "guidelines": "https://www.docker.com/company/newsroom/media-resources/"
+    },
+    "DoorDash DashPass": {
+      "source": "simple-icons",
+      "slug": "doordash",
+      "version": "16.41.0",
+      "color": "#FF3008",
+      "pathBytes": 244
+    },
+    "Dropbox": {
+      "source": "simple-icons",
+      "slug": "dropbox",
+      "version": "16.41.0",
+      "color": "#0061FF",
+      "pathBytes": 225,
+      "legacyPreserved": true
+    },
+    "DuckDuckGo Privacy Pro": {
+      "source": "simple-icons",
+      "slug": "duckduckgo",
+      "version": "16.41.0",
+      "color": "#DE5833",
+      "pathBytes": 2549,
+      "guidelines": "https://duckduckgo.com/press#press-materials"
+    },
+    "Duolingo": {
+      "source": "simple-icons",
+      "slug": "duolingo",
+      "version": "16.41.0",
+      "color": "#58CC02",
+      "pathBytes": 2882,
+      "guidelines": "https://design.duolingo.com",
+      "legacyPreserved": true
+    },
+    "Elastic Cloud": {
+      "source": "simple-icons",
+      "slug": "elastic",
+      "version": "16.41.0",
+      "color": "#005571",
+      "pathBytes": 1004
+    },
+    "Element": {
+      "source": "simple-icons",
+      "slug": "element",
+      "version": "16.41.0",
+      "color": "#0DBD8B",
+      "pathBytes": 749
+    },
+    "Elementor": {
+      "source": "simple-icons",
+      "slug": "elementor",
+      "version": "16.41.0",
+      "color": "#92003B",
+      "pathBytes": 138,
+      "guidelines": "https://elementor.com/logos/"
+    },
+    "ElevenLabs": {
+      "source": "simple-icons",
+      "slug": "elevenlabs",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 44,
+      "guidelines": "https://elevenlabs.io/brand"
+    },
+    "Envato": {
+      "source": "simple-icons",
+      "slug": "envato",
+      "version": "16.41.0",
+      "color": "#87E64B",
+      "pathBytes": 668
+    },
+    "Evernote": {
+      "source": "simple-icons",
+      "slug": "evernote",
+      "version": "16.41.0",
+      "color": "#00A82D",
+      "pathBytes": 1364,
+      "guidelines": "https://evernote.com/about-us"
+    },
+    "ExpressVPN": {
+      "source": "simple-icons",
+      "slug": "expressvpn",
+      "version": "16.41.0",
+      "color": "#DA3940",
+      "pathBytes": 367,
+      "guidelines": "https://www.expressvpn.com/press"
+    },
+    "F1 TV": {
+      "source": "simple-icons",
+      "slug": "f1",
+      "version": "16.41.0",
+      "color": "#E10600",
+      "pathBytes": 276
+    },
+    "FACEIT": {
+      "source": "simple-icons",
+      "slug": "faceit",
+      "version": "16.41.0",
+      "color": "#FF5500",
+      "pathBytes": 154
+    },
+    "Feedly": {
+      "source": "simple-icons",
+      "slug": "feedly",
+      "version": "16.41.0",
+      "color": "#2BB24C",
+      "pathBytes": 818
+    },
+    "Figma": {
+      "source": "simple-icons",
+      "slug": "figma",
+      "version": "16.41.0",
+      "color": "#F24E1E",
+      "pathBytes": 984,
+      "guidelines": "https://www.figma.com/using-the-figma-brand/",
+      "legacyPreserved": true
+    },
+    "Firebase": {
+      "source": "simple-icons",
+      "slug": "firebase",
+      "version": "16.41.0",
+      "color": "#DD2C00",
+      "pathBytes": 1815,
+      "guidelines": "https://firebase.google.com/brand-guidelines"
+    },
+    "Fitbit": {
+      "source": "simple-icons",
+      "slug": "fitbit",
+      "version": "16.41.0",
+      "color": "#00B0B9",
+      "pathBytes": 1665
+    },
+    "Flickr Pro": {
+      "source": "simple-icons",
+      "slug": "flickr",
+      "version": "16.41.0",
+      "color": "#0063DC",
+      "pathBytes": 283
+    },
+    "Fly.io": {
+      "source": "simple-icons",
+      "slug": "flydotio",
+      "version": "16.41.0",
+      "color": "#24175B",
+      "pathBytes": 718,
+      "guidelines": "https://fly.io/docs/about/brand"
+    },
+    "Fnac+": {
+      "source": "simple-icons",
+      "slug": "fnac",
+      "version": "16.41.0",
+      "color": "#E1A925",
+      "pathBytes": 1208
+    },
+    "Font Awesome": {
+      "source": "simple-icons",
+      "slug": "fontawesome",
+      "version": "16.41.0",
+      "color": "#538DD7",
+      "pathBytes": 319
+    },
+    "Fortnite Crew": {
+      "source": "simple-icons",
+      "slug": "epicgames",
+      "version": "16.41.0",
+      "color": "#313131",
+      "pathBytes": 2698,
+      "guidelines": "https://dev.epicgames.com/docs/services/en-US/EpicAccountServices/DesignGuidelines/index.html#epicgamesbrandguidelines"
+    },
+    "Framer": {
+      "source": "simple-icons",
+      "slug": "framer",
+      "version": "16.41.0",
+      "color": "#0055FF",
+      "pathBytes": 36
+    },
+    "Freepik": {
+      "source": "simple-icons",
+      "slug": "freepik",
+      "version": "16.41.0",
+      "color": "#1273EB",
+      "pathBytes": 1463
+    },
+    "GTA+": {
+      "source": "simple-icons",
+      "slug": "rockstargames",
+      "version": "16.41.0",
+      "color": "#FCAF17",
+      "pathBytes": 676
+    },
+    "Gandi": {
+      "source": "simple-icons",
+      "slug": "gandi",
+      "version": "16.41.0",
+      "color": "#6640FE",
+      "pathBytes": 1251
+    },
+    "Garmin Connect+": {
+      "source": "simple-icons",
+      "slug": "garmin",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 3130,
+      "guidelines": "https://creative.garmin.com/styleguide/brand/"
+    },
+    "GeForce NOW": {
+      "source": "simple-icons",
+      "slug": "nvidia",
+      "version": "16.41.0",
+      "color": "#76B900",
+      "pathBytes": 771
+    },
+    "Gemini": {
+      "source": "simple-icons",
+      "slug": "googlegemini",
+      "version": "16.41.0",
+      "color": "#8E75B2",
+      "pathBytes": 284,
+      "legacyPreserved": true
+    },
+    "Ghost": {
+      "source": "simple-icons",
+      "slug": "ghost",
+      "version": "16.41.0",
+      "color": "#15171A",
+      "pathBytes": 364,
+      "guidelines": "https://ghost.org/docs/logos/"
+    },
+    "GitHub": {
+      "source": "simple-icons",
+      "slug": "github",
+      "version": "16.41.0",
+      "color": "#181717",
+      "pathBytes": 712,
+      "guidelines": "https://github.com/logos",
+      "legacyPreserved": true
+    },
+    "GitHub Copilot": {
+      "source": "simple-icons",
+      "slug": "githubcopilot",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 1626,
+      "license": "MIT",
+      "legacyPreserved": true
+    },
+    "GitKraken": {
+      "source": "simple-icons",
+      "slug": "gitkraken",
+      "version": "16.41.0",
+      "color": "#179287",
+      "pathBytes": 1310
+    },
+    "GitLab": {
+      "source": "simple-icons",
+      "slug": "gitlab",
+      "version": "16.41.0",
+      "color": "#FC6D26",
+      "pathBytes": 463,
+      "guidelines": "https://about.gitlab.com/handbook/marketing/corporate-marketing/brand-activation/trademark-guidelines/"
+    },
+    "GoDaddy": {
+      "source": "simple-icons",
+      "slug": "godaddy",
+      "version": "16.41.0",
+      "color": "#1BDBDB",
+      "pathBytes": 1038,
+      "guidelines": "https://aboutus.godaddy.net/newsroom/media-resources/"
+    },
+    "Google Cloud": {
+      "source": "simple-icons",
+      "slug": "googlecloud",
+      "version": "16.41.0",
+      "color": "#4285F4",
+      "pathBytes": 567
+    },
+    "Google One": {
+      "source": "simple-icons",
+      "slug": "google",
+      "version": "16.41.0",
+      "color": "#4285F4",
+      "pathBytes": 347,
+      "guidelines": "https://about.google/brand-resource-center/brand-elements/",
+      "legacyPreserved": true
+    },
+    "Google Play Pass": {
+      "source": "simple-icons",
+      "slug": "googleplay",
+      "version": "16.41.0",
+      "color": "#414141",
+      "pathBytes": 324,
+      "guidelines": "https://partnermarketinghub.withgoogle.com/brands/google-play/visual-identity/primary-logos/"
+    },
+    "Grammarly": {
+      "source": "simple-icons",
+      "slug": "grammarly",
+      "version": "16.41.0",
+      "color": "#027E6F",
+      "pathBytes": 503
+    },
+    "HBO Max": {
+      "source": "simple-icons",
+      "slug": "hbomax",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 961
+    },
+    "Hack The Box": {
+      "source": "simple-icons",
+      "slug": "hackthebox",
+      "version": "16.41.0",
+      "color": "#9FEF00",
+      "pathBytes": 1433,
+      "guidelines": "https://www.hackthebox.com/contact-us"
+    },
+    "Headspace": {
+      "source": "simple-icons",
+      "slug": "headspace",
+      "version": "16.41.0",
+      "color": "#F47D31",
+      "pathBytes": 333
+    },
+    "HelloFresh": {
+      "source": "simple-icons",
+      "slug": "hellofresh",
+      "version": "16.41.0",
+      "color": "#99CC33",
+      "pathBytes": 1257
+    },
+    "Hetzner": {
+      "source": "simple-icons",
+      "slug": "hetzner",
+      "version": "16.41.0",
+      "color": "#D50C2D",
+      "pathBytes": 299
+    },
+    "Hevy": {
+      "source": "simple-icons",
+      "slug": "hevy",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 2764
+    },
+    "Hey": {
+      "source": "simple-icons",
+      "slug": "hey",
+      "version": "16.41.0",
+      "color": "#5522FA",
+      "pathBytes": 1307
+    },
+    "Home Assistant Cloud": {
+      "source": "simple-icons",
+      "slug": "homeassistant",
+      "version": "16.41.0",
+      "color": "#18BCF2",
+      "pathBytes": 563,
+      "guidelines": "https://design.home-assistant.io/#brand/logo"
+    },
+    "Hootsuite": {
+      "source": "simple-icons",
+      "slug": "hootsuite",
+      "version": "16.41.0",
+      "color": "#FF4C46",
+      "pathBytes": 1323,
+      "guidelines": "https://hootsuite.widencollective.com/portals/bafpk5oo/MediaKitAssets"
+    },
+    "Hostinger": {
+      "source": "simple-icons",
+      "slug": "hostinger",
+      "version": "16.41.0",
+      "color": "#673DE6",
+      "pathBytes": 238,
+      "guidelines": "https://www.hostinger.com/newsroom"
+    },
+    "Hotjar": {
+      "source": "simple-icons",
+      "slug": "hotjar",
+      "version": "16.41.0",
+      "color": "#FF3C00",
+      "pathBytes": 315
+    },
+    "HubSpot": {
+      "source": "simple-icons",
+      "slug": "hubspot",
+      "version": "16.41.0",
+      "color": "#FF7A59",
+      "pathBytes": 552,
+      "guidelines": "https://www.hubspot.com/style-guide"
+    },
+    "Hugging Face": {
+      "source": "simple-icons",
+      "slug": "huggingface",
+      "version": "16.41.0",
+      "color": "#FFD21E",
+      "pathBytes": 2911,
+      "guidelines": "https://huggingface.co/brand"
+    },
+    "Humble Choice": {
+      "source": "simple-icons",
+      "slug": "humblebundle",
+      "version": "16.41.0",
+      "color": "#CC2929",
+      "pathBytes": 473
+    },
+    "IONOS": {
+      "source": "simple-icons",
+      "slug": "ionos",
+      "version": "16.41.0",
+      "color": "#003D8F",
+      "pathBytes": 1690
+    },
+    "ITVX": {
+      "source": "simple-icons",
+      "slug": "itvx",
+      "version": "16.41.0",
+      "color": "#DEEB52",
+      "pathBytes": 1398
+    },
+    "Inoreader": {
+      "source": "simple-icons",
+      "slug": "inoreader",
+      "version": "16.41.0",
+      "color": "#1875F3",
+      "pathBytes": 119,
+      "guidelines": "https://www.inoreader.com/brand-portal"
+    },
+    "Instacart+": {
+      "source": "simple-icons",
+      "slug": "instacart",
+      "version": "16.41.0",
+      "color": "#43B02A",
+      "pathBytes": 466
+    },
+    "Instapaper": {
+      "source": "simple-icons",
+      "slug": "instapaper",
+      "version": "16.41.0",
+      "color": "#1F1F1F",
+      "pathBytes": 186
+    },
+    "Intercom": {
+      "source": "simple-icons",
+      "slug": "intercom",
+      "version": "16.41.0",
+      "color": "#6AFDEF",
+      "pathBytes": 871,
+      "guidelines": "https://www.intercom.com/press"
+    },
+    "Issuu": {
+      "source": "simple-icons",
+      "slug": "issuu",
+      "version": "16.41.0",
+      "color": "#F36D5D",
+      "pathBytes": 472,
+      "guidelines": "https://issuu.com/press"
+    },
+    "JetBrains": {
+      "source": "simple-icons",
+      "slug": "jetbrains",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 575,
+      "guidelines": "https://www.jetbrains.com/company/brand/"
+    },
+    "Jira": {
+      "source": "simple-icons",
+      "slug": "jira",
+      "version": "16.41.0",
+      "color": "#0052CC",
+      "pathBytes": 370,
+      "guidelines": "https://atlassian.design/foundations/logos/"
+    },
+    "Just Eat+": {
+      "source": "simple-icons",
+      "slug": "justeat",
+      "version": "16.41.0",
+      "color": "#FF8000",
+      "pathBytes": 1785,
+      "guidelines": "https://brand-box.marketing.just-eat.com"
+    },
+    "Kagi": {
+      "source": "simple-icons",
+      "slug": "kagi",
+      "version": "16.41.0",
+      "color": "#FFB319",
+      "pathBytes": 830
+    },
+    "Kaspersky": {
+      "source": "simple-icons",
+      "slug": "kaspersky",
+      "version": "16.41.0",
+      "color": "#006D5C",
+      "pathBytes": 1897
+    },
+    "Kick": {
+      "source": "simple-icons",
+      "slug": "kick",
+      "version": "16.41.0",
+      "color": "#53FC19",
+      "pathBytes": 106
+    },
+    "Kinsta": {
+      "source": "simple-icons",
+      "slug": "kinsta",
+      "version": "16.41.0",
+      "color": "#5333ED",
+      "pathBytes": 3464
+    },
+    "Ko-fi": {
+      "source": "simple-icons",
+      "slug": "kofi",
+      "version": "16.41.0",
+      "color": "#FF6433",
+      "pathBytes": 1009,
+      "guidelines": "https://more.ko-fi.com/brand-assets"
+    },
+    "Komoot": {
+      "source": "simple-icons",
+      "slug": "komoot",
+      "version": "16.41.0",
+      "color": "#6AA127",
+      "pathBytes": 339,
+      "guidelines": "https://newsroom.komoot.com/media_kits/219423/"
+    },
+    "LangSmith": {
+      "source": "simple-icons",
+      "slug": "langchain",
+      "version": "16.41.0",
+      "color": "#7FC8FF",
+      "pathBytes": 414
+    },
+    "LanguageTool": {
+      "source": "simple-icons",
+      "slug": "languagetool",
+      "version": "16.41.0",
+      "color": "#45A1FC",
+      "pathBytes": 1300
+    },
+    "Last.fm": {
+      "source": "simple-icons",
+      "slug": "lastdotfm",
+      "version": "16.41.0",
+      "color": "#D51007",
+      "pathBytes": 692
+    },
+    "LastPass": {
+      "source": "simple-icons",
+      "slug": "lastpass",
+      "version": "16.41.0",
+      "color": "#D32D27",
+      "pathBytes": 512,
+      "guidelines": "https://lastpass.com/press-room/"
+    },
+    "LeetCode": {
+      "source": "simple-icons",
+      "slug": "leetcode",
+      "version": "16.41.0",
+      "color": "#FFA116",
+      "pathBytes": 801
+    },
+    "Letterboxd": {
+      "source": "simple-icons",
+      "slug": "letterboxd",
+      "version": "16.41.0",
+      "color": "#202830",
+      "pathBytes": 580,
+      "guidelines": "https://letterboxd.com/about/brand/"
+    },
+    "Linear": {
+      "source": "simple-icons",
+      "slug": "linear",
+      "version": "16.41.0",
+      "color": "#5E6AD2",
+      "pathBytes": 343
+    },
+    "Loom": {
+      "source": "simple-icons",
+      "slug": "loom",
+      "version": "16.41.0",
+      "color": "#625DF5",
+      "pathBytes": 417
+    },
+    "LottieFiles": {
+      "source": "simple-icons",
+      "slug": "lottiefiles",
+      "version": "16.41.0",
+      "color": "#00DDB3",
+      "pathBytes": 488
+    },
+    "MEGA": {
+      "source": "simple-icons",
+      "slug": "mega",
+      "version": "16.41.0",
+      "color": "#D9272E",
+      "pathBytes": 455
+    },
+    "MUBI": {
+      "source": "simple-icons",
+      "slug": "mubi",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 863
+    },
+    "Mailchimp": {
+      "source": "simple-icons",
+      "slug": "mailchimp",
+      "version": "16.41.0",
+      "color": "#FFE01B",
+      "pathBytes": 4065,
+      "guidelines": "https://mailchimp.com/about/brand-assets"
+    },
+    "Mailgun": {
+      "source": "simple-icons",
+      "slug": "mailgun",
+      "version": "16.41.0",
+      "color": "#F06B66",
+      "pathBytes": 669
+    },
+    "Make": {
+      "source": "simple-icons",
+      "slug": "make",
+      "version": "16.41.0",
+      "color": "#6D00CC",
+      "pathBytes": 490,
+      "guidelines": "https://www.make.com/en/press"
+    },
+    "Malwarebytes": {
+      "source": "simple-icons",
+      "slug": "malwarebytes",
+      "version": "16.41.0",
+      "color": "#0D3ECC",
+      "pathBytes": 778
+    },
+    "Mattermost Cloud": {
+      "source": "simple-icons",
+      "slug": "mattermost",
+      "version": "16.41.0",
+      "color": "#0058CC",
+      "pathBytes": 706,
+      "guidelines": "https://www.mattermost.org/brand-guidelines/"
+    },
+    "Medium": {
+      "source": "simple-icons",
+      "slug": "medium",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 869,
+      "guidelines": "https://medium.design/logos-and-brand-guidelines-f1a01a733592"
+    },
+    "Meetup": {
+      "source": "simple-icons",
+      "slug": "meetup",
+      "version": "16.41.0",
+      "color": "#ED1C40",
+      "pathBytes": 2356
+    },
+    "Meta Horizon+": {
+      "source": "simple-icons",
+      "slug": "meta",
+      "version": "16.41.0",
+      "color": "#0467DF",
+      "pathBytes": 1216,
+      "guidelines": "https://www.facebook.com/brand/resources/meta/company-brand"
+    },
+    "Metabase Cloud": {
+      "source": "simple-icons",
+      "slug": "metabase",
+      "version": "16.41.0",
+      "color": "#509EE3",
+      "pathBytes": 3590
+    },
+    "Miro": {
+      "source": "simple-icons",
+      "slug": "miro",
+      "version": "16.41.0",
+      "color": "#050038",
+      "pathBytes": 151
+    },
+    "Mistral Le Chat": {
+      "source": "simple-icons",
+      "slug": "mistralai",
+      "version": "16.41.0",
+      "color": "#FA520F",
+      "pathBytes": 176
+    },
+    "Mixcloud": {
+      "source": "simple-icons",
+      "slug": "mixcloud",
+      "version": "16.41.0",
+      "color": "#5000FF",
+      "pathBytes": 287,
+      "guidelines": "https://www.mixcloud.com/about"
+    },
+    "MongoDB Atlas": {
+      "source": "simple-icons",
+      "slug": "mongodb",
+      "version": "16.41.0",
+      "color": "#47A248",
+      "pathBytes": 416
+    },
+    "Movistar": {
+      "source": "simple-icons",
+      "slug": "movistar",
+      "version": "16.41.0",
+      "color": "#019DF4",
+      "pathBytes": 926,
+      "guidelines": "https://brandfactory.telefonica.com/document/4201#/movistar/mision-y-valores"
+    },
+    "Mozilla VPN": {
+      "source": "simple-icons",
+      "slug": "mozilla",
+      "version": "16.41.0",
+      "color": "#161616",
+      "pathBytes": 161,
+      "guidelines": "https://brand.mozilla.com"
+    },
+    "Mullvad": {
+      "source": "simple-icons",
+      "slug": "mullvad",
+      "version": "16.41.0",
+      "color": "#294D73",
+      "pathBytes": 1670,
+      "guidelines": "https://mullvad.net/press"
+    },
+    "N26": {
+      "source": "simple-icons",
+      "slug": "n26",
+      "version": "16.41.0",
+      "color": "#48AC98",
+      "pathBytes": 997
+    },
+    "NBA League Pass": {
+      "source": "simple-icons",
+      "slug": "nba",
+      "version": "16.41.0",
+      "color": "#253B73",
+      "pathBytes": 1811
+    },
+    "NOW": {
+      "source": "simple-icons",
+      "slug": "now",
+      "version": "16.41.0",
+      "color": "#001211",
+      "pathBytes": 1208
+    },
+    "Namecheap": {
+      "source": "simple-icons",
+      "slug": "namecheap",
+      "version": "16.41.0",
+      "color": "#DE3723",
+      "pathBytes": 576
+    },
+    "Napster": {
+      "source": "simple-icons",
+      "slug": "napster",
+      "version": "16.41.0",
+      "color": "#2259FF",
+      "pathBytes": 876
+    },
+    "Nebula": {
+      "source": "simple-icons",
+      "slug": "nebula",
+      "version": "16.41.0",
+      "color": "#2CADFE",
+      "pathBytes": 128
+    },
+    "Netflix": {
+      "source": "simple-icons",
+      "slug": "netflix",
+      "version": "16.41.0",
+      "color": "#E50914",
+      "pathBytes": 165,
+      "guidelines": "https://brand.netflix.com/en/assets/logos",
+      "legacyPreserved": true
+    },
+    "Netlify": {
+      "source": "simple-icons",
+      "slug": "netlify",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 619,
+      "guidelines": "https://www.netlify.com/about/#brand-assets"
+    },
+    "NextDNS": {
+      "source": "simple-icons",
+      "slug": "nextdns",
+      "version": "16.41.0",
+      "color": "#007BFF",
+      "pathBytes": 554
+    },
+    "Nextcloud": {
+      "source": "simple-icons",
+      "slug": "nextcloud",
+      "version": "16.41.0",
+      "color": "#0082C9",
+      "pathBytes": 745,
+      "guidelines": "https://nextcloud.com/trademarks/"
+    },
+    "NordVPN": {
+      "source": "simple-icons",
+      "slug": "nordvpn",
+      "version": "16.41.0",
+      "color": "#4687FF",
+      "pathBytes": 245,
+      "guidelines": "https://nordvpn.com/press-area/"
+    },
+    "Norton": {
+      "source": "simple-icons",
+      "slug": "norton",
+      "version": "16.41.0",
+      "color": "#FFE01A",
+      "pathBytes": 460
+    },
+    "Notion": {
+      "source": "simple-icons",
+      "slug": "notion",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 868,
+      "legacyPreserved": true
+    },
+    "O'Reilly": {
+      "source": "simple-icons",
+      "slug": "oreilly",
+      "version": "16.41.0",
+      "color": "#D3002D",
+      "pathBytes": 1209,
+      "guidelines": "https://www.oreilly.com/about/logos/"
+    },
+    "O2": {
+      "source": "simple-icons",
+      "slug": "o2",
+      "version": "16.41.0",
+      "color": "#0050FF",
+      "pathBytes": 482,
+      "guidelines": "https://www.telefonica.de/presse/fotos/logos.html"
+    },
+    "OVHcloud": {
+      "source": "simple-icons",
+      "slug": "ovh",
+      "version": "16.41.0",
+      "color": "#123F6D",
+      "pathBytes": 257
+    },
+    "Obsidian": {
+      "source": "simple-icons",
+      "slug": "obsidian",
+      "version": "16.41.0",
+      "color": "#7C3AED",
+      "pathBytes": 1209,
+      "guidelines": "https://obsidian.md/brand"
+    },
+    "OkCupid": {
+      "source": "simple-icons",
+      "slug": "okcupid",
+      "version": "16.41.0",
+      "color": "#0500BE",
+      "pathBytes": 1918
+    },
+    "OnlyFans": {
+      "source": "simple-icons",
+      "slug": "onlyfans",
+      "version": "16.41.0",
+      "color": "#00AFF0",
+      "pathBytes": 443,
+      "guidelines": "https://onlyfans.com/brand"
+    },
+    "OpenRouter": {
+      "source": "simple-icons",
+      "slug": "openrouter",
+      "version": "16.41.0",
+      "color": "#94A3B8",
+      "pathBytes": 570
+    },
+    "Orange": {
+      "source": "simple-icons",
+      "slug": "orange",
+      "version": "16.41.0",
+      "color": "#FF7900",
+      "pathBytes": 53,
+      "guidelines": "https://system.design.orange.com/0c1af118d/p/494474-guidelines"
+    },
+    "Overcast": {
+      "source": "simple-icons",
+      "slug": "overcast",
+      "version": "16.41.0",
+      "color": "#FC7E0F",
+      "pathBytes": 1457
+    },
+    "PagerDuty": {
+      "source": "simple-icons",
+      "slug": "pagerduty",
+      "version": "16.41.0",
+      "color": "#06AC38",
+      "pathBytes": 280,
+      "guidelines": "https://www.pagerduty.com/brand/"
+    },
+    "Pandora": {
+      "source": "simple-icons",
+      "slug": "pandora",
+      "version": "16.41.0",
+      "color": "#224099",
+      "pathBytes": 127
+    },
+    "Paramount+": {
+      "source": "simple-icons",
+      "slug": "paramountplus",
+      "version": "16.41.0",
+      "color": "#0064FF",
+      "pathBytes": 2312
+    },
+    "Patreon": {
+      "source": "simple-icons",
+      "slug": "patreon",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 258,
+      "guidelines": "https://www.patreon.com/brand",
+      "legacyPreserved": true
+    },
+    "Peloton": {
+      "source": "simple-icons",
+      "slug": "peloton",
+      "version": "16.41.0",
+      "color": "#181A1D",
+      "pathBytes": 670
+    },
+    "Penpot": {
+      "source": "simple-icons",
+      "slug": "penpot",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 651
+    },
+    "Perplexity": {
+      "source": "simple-icons",
+      "slug": "perplexity",
+      "version": "16.41.0",
+      "color": "#1FB8CD",
+      "pathBytes": 504
+    },
+    "Personio": {
+      "source": "simple-icons",
+      "slug": "personio",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 1003
+    },
+    "Philips Hue": {
+      "source": "simple-icons",
+      "slug": "philipshue",
+      "version": "16.41.0",
+      "color": "#0065D3",
+      "pathBytes": 1211
+    },
+    "Photopea": {
+      "source": "simple-icons",
+      "slug": "photopea",
+      "version": "16.41.0",
+      "color": "#18A497",
+      "pathBytes": 532
+    },
+    "Picsart": {
+      "source": "simple-icons",
+      "slug": "picsart",
+      "version": "16.41.0",
+      "color": "#C209C1",
+      "pathBytes": 530,
+      "guidelines": "https://picsart.com/press-kit"
+    },
+    "Pixlr": {
+      "source": "simple-icons",
+      "slug": "pixlr",
+      "version": "16.41.0",
+      "color": "#3EBBDF",
+      "pathBytes": 986
+    },
+    "PlanetScale": {
+      "source": "simple-icons",
+      "slug": "planetscale",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 214
+    },
+    "Platzi": {
+      "source": "simple-icons",
+      "slug": "platzi",
+      "version": "16.41.0",
+      "color": "#98CA3F",
+      "pathBytes": 271
+    },
+    "Plausible": {
+      "source": "simple-icons",
+      "slug": "plausibleanalytics",
+      "version": "16.41.0",
+      "color": "#5850EC",
+      "pathBytes": 997
+    },
+    "PlayStation Plus": {
+      "source": "simple-icons",
+      "slug": "playstation",
+      "version": "16.41.0",
+      "color": "#0070D1",
+      "pathBytes": 666,
+      "legacyPreserved": true
+    },
+    "Plex Pass": {
+      "source": "simple-icons",
+      "slug": "plex",
+      "version": "16.41.0",
+      "color": "#EBAF00",
+      "pathBytes": 1073,
+      "guidelines": "https://brand.plex.tv"
+    },
+    "Pluralsight": {
+      "source": "simple-icons",
+      "slug": "pluralsight",
+      "version": "16.41.0",
+      "color": "#F15B2A",
+      "pathBytes": 378
+    },
+    "Pocket Casts": {
+      "source": "simple-icons",
+      "slug": "pocketcasts",
+      "version": "16.41.0",
+      "color": "#F43E37",
+      "pathBytes": 474
+    },
+    "Poe": {
+      "source": "simple-icons",
+      "slug": "poe",
+      "version": "16.41.0",
+      "color": "#5D5CDE",
+      "pathBytes": 2245
+    },
+    "Porkbun": {
+      "source": "simple-icons",
+      "slug": "porkbun",
+      "version": "16.41.0",
+      "color": "#EF7878",
+      "pathBytes": 1309,
+      "guidelines": "https://porkbun.design/guidelines.html"
+    },
+    "PostHog": {
+      "source": "simple-icons",
+      "slug": "posthog",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 885,
+      "guidelines": "https://posthog.com/handbook/company/brand-assets"
+    },
+    "PrestaShop Hosted": {
+      "source": "simple-icons",
+      "slug": "prestashop",
+      "version": "16.41.0",
+      "color": "#DF0067",
+      "pathBytes": 3409
+    },
+    "Prezi": {
+      "source": "simple-icons",
+      "slug": "prezi",
+      "version": "16.41.0",
+      "color": "#3181FF",
+      "pathBytes": 4849
+    },
+    "Proton": {
+      "source": "simple-icons",
+      "slug": "proton",
+      "version": "16.41.0",
+      "color": "#6D4AFF",
+      "pathBytes": 418,
+      "legacyPreserved": true
+    },
+    "Proton Drive": {
+      "source": "simple-icons",
+      "slug": "protondrive",
+      "version": "16.41.0",
+      "color": "#EB508D",
+      "pathBytes": 450
+    },
+    "Proton VPN": {
+      "source": "simple-icons",
+      "slug": "protonvpn",
+      "version": "16.41.0",
+      "color": "#66DEB1",
+      "pathBytes": 418
+    },
+    "Pulumi": {
+      "source": "simple-icons",
+      "slug": "pulumi",
+      "version": "16.41.0",
+      "color": "#8A3391",
+      "pathBytes": 1830,
+      "guidelines": "https://www.pulumi.com/brand/"
+    },
+    "QuickBooks": {
+      "source": "simple-icons",
+      "slug": "quickbooks",
+      "version": "16.41.0",
+      "color": "#2CA01C",
+      "pathBytes": 548,
+      "guidelines": "https://design.intuit.com/quickbooks/brand"
+    },
+    "Quizlet": {
+      "source": "simple-icons",
+      "slug": "quizlet",
+      "version": "16.41.0",
+      "color": "#4255FF",
+      "pathBytes": 714
+    },
+    "RTL+": {
+      "source": "simple-icons",
+      "slug": "rtl",
+      "version": "16.41.0",
+      "color": "#FA002E",
+      "pathBytes": 382
+    },
+    "Railway": {
+      "source": "simple-icons",
+      "slug": "railway",
+      "version": "16.41.0",
+      "color": "#0B0D0E",
+      "pathBytes": 662
+    },
+    "Rakuten TV": {
+      "source": "simple-icons",
+      "slug": "rakuten",
+      "version": "16.41.0",
+      "color": "#BF0000",
+      "pathBytes": 251,
+      "guidelines": "https://global.rakuten.com/corp/news/media"
+    },
+    "Raycast": {
+      "source": "simple-icons",
+      "slug": "raycast",
+      "version": "16.41.0",
+      "color": "#FF6363",
+      "pathBytes": 420,
+      "guidelines": "https://www.raycast.com/press"
+    },
+    "Reddit Premium": {
+      "source": "simple-icons",
+      "slug": "reddit",
+      "version": "16.41.0",
+      "color": "#FF4500",
+      "pathBytes": 1123,
+      "guidelines": "https://www.redditinc.com/brand"
+    },
+    "Redis Cloud": {
+      "source": "simple-icons",
+      "slug": "redis",
+      "version": "16.41.0",
+      "color": "#FF4438",
+      "pathBytes": 629,
+      "guidelines": "https://redis.io/brand-guidelines"
+    },
+    "Render": {
+      "source": "simple-icons",
+      "slug": "render",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 271
+    },
+    "Replit": {
+      "source": "simple-icons",
+      "slug": "replit",
+      "version": "16.41.0",
+      "color": "#F26207",
+      "pathBytes": 216
+    },
+    "Resend": {
+      "source": "simple-icons",
+      "slug": "resend",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 234,
+      "guidelines": "https://resend.com/brand"
+    },
+    "Revolut": {
+      "source": "simple-icons",
+      "slug": "revolut",
+      "version": "16.41.0",
+      "color": "#191C1F",
+      "pathBytes": 341
+    },
+    "Ring Home": {
+      "source": "simple-icons",
+      "slug": "ring",
+      "version": "16.41.0",
+      "color": "#1C9AD6",
+      "pathBytes": 2349
+    },
+    "Rive": {
+      "source": "simple-icons",
+      "slug": "rive",
+      "version": "16.41.0",
+      "color": "#1D1D1D",
+      "pathBytes": 533
+    },
+    "Roblox Premium": {
+      "source": "simple-icons",
+      "slug": "roblox",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 94,
+      "guidelines": "https://en.help.roblox.com/hc/en-us/articles/115001708126-Roblox-Name-and-Logo-Community-Usage-Guidelines"
+    },
+    "Roll20": {
+      "source": "simple-icons",
+      "slug": "roll20",
+      "version": "16.41.0",
+      "color": "#E10085",
+      "pathBytes": 2671
+    },
+    "Roon": {
+      "source": "simple-icons",
+      "slug": "roon",
+      "version": "16.41.0",
+      "color": "#2039F3",
+      "pathBytes": 1253
+    },
+    "Sage": {
+      "source": "simple-icons",
+      "slug": "sage",
+      "version": "16.41.0",
+      "color": "#00D639",
+      "pathBytes": 1716
+    },
+    "Sanity": {
+      "source": "simple-icons",
+      "slug": "sanity",
+      "version": "16.41.0",
+      "color": "#0D0E12",
+      "pathBytes": 482,
+      "license": "MIT"
+    },
+    "Scaleway": {
+      "source": "simple-icons",
+      "slug": "scaleway",
+      "version": "16.41.0",
+      "color": "#4F0599",
+      "pathBytes": 611,
+      "guidelines": "https://ultraviolet.scaleway.com"
+    },
+    "Semrush": {
+      "source": "simple-icons",
+      "slug": "semrush",
+      "version": "16.41.0",
+      "color": "#FF642D",
+      "pathBytes": 818
+    },
+    "Sentry": {
+      "source": "simple-icons",
+      "slug": "sentry",
+      "version": "16.41.0",
+      "color": "#362D59",
+      "pathBytes": 576
+    },
+    "Setapp": {
+      "source": "simple-icons",
+      "slug": "setapp",
+      "version": "16.41.0",
+      "color": "#E6C3A5",
+      "pathBytes": 1083
+    },
+    "Shopify": {
+      "source": "simple-icons",
+      "slug": "shopify",
+      "version": "16.41.0",
+      "color": "#7AB55C",
+      "pathBytes": 1123,
+      "guidelines": "https://www.shopify.com/brand-assets"
+    },
+    "SimpleLogin": {
+      "source": "simple-icons",
+      "slug": "simplelogin",
+      "version": "16.41.0",
+      "color": "#EA319F",
+      "pathBytes": 1572
+    },
+    "Sketch": {
+      "source": "simple-icons",
+      "slug": "sketch",
+      "version": "16.41.0",
+      "color": "#F7B500",
+      "pathBytes": 294,
+      "guidelines": "https://www.sketch.com/about-us/#press"
+    },
+    "Skillshare": {
+      "source": "simple-icons",
+      "slug": "skillshare",
+      "version": "16.41.0",
+      "color": "#00FF84",
+      "pathBytes": 1969
+    },
+    "Snapchat+": {
+      "source": "simple-icons",
+      "slug": "snapchat",
+      "version": "16.41.0",
+      "color": "#FFFC00",
+      "pathBytes": 1366,
+      "guidelines": "https://www.snapchat.com/brand-guidelines"
+    },
+    "Snowflake": {
+      "source": "simple-icons",
+      "slug": "snowflake",
+      "version": "16.41.0",
+      "color": "#29B5E8",
+      "pathBytes": 2346,
+      "guidelines": "https://www.snowflake.com/brand-guidelines/"
+    },
+    "Snyk": {
+      "source": "simple-icons",
+      "slug": "snyk",
+      "version": "16.41.0",
+      "color": "#4C4A73",
+      "pathBytes": 2868
+    },
+    "SoundCloud": {
+      "source": "simple-icons",
+      "slug": "soundcloud",
+      "version": "16.41.0",
+      "color": "#FF5500",
+      "pathBytes": 1064
+    },
+    "Spotify": {
+      "source": "simple-icons",
+      "slug": "spotify",
+      "version": "16.41.0",
+      "color": "#1ED760",
+      "pathBytes": 586,
+      "guidelines": "https://developer.spotify.com/documentation/general/design-and-branding/#using-our-logo",
+      "legacyPreserved": true
+    },
+    "Squarespace": {
+      "source": "simple-icons",
+      "slug": "squarespace",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 892,
+      "guidelines": "https://www.squarespace.com/brand-guidelines"
+    },
+    "Storyblok": {
+      "source": "simple-icons",
+      "slug": "storyblok",
+      "version": "16.41.0",
+      "color": "#09B3AF",
+      "pathBytes": 769,
+      "guidelines": "https://www.storyblok.com/press"
+    },
+    "Strapi Cloud": {
+      "source": "simple-icons",
+      "slug": "strapi",
+      "version": "16.41.0",
+      "color": "#4945FF",
+      "pathBytes": 503,
+      "guidelines": "https://handbook.strapi.io/strapi-brand-book-2022"
+    },
+    "Strava": {
+      "source": "simple-icons",
+      "slug": "strava",
+      "version": "16.41.0",
+      "color": "#FC4C02",
+      "pathBytes": 119,
+      "legacyPreserved": true
+    },
+    "Substack": {
+      "source": "simple-icons",
+      "slug": "substack",
+      "version": "16.41.0",
+      "color": "#FF6719",
+      "pathBytes": 111
+    },
+    "Suno": {
+      "source": "simple-icons",
+      "slug": "suno",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 108
+    },
+    "Supabase": {
+      "source": "simple-icons",
+      "slug": "supabase",
+      "version": "16.41.0",
+      "color": "#3FCF8E",
+      "pathBytes": 191,
+      "legacyPreserved": true
+    },
+    "Surfshark": {
+      "source": "simple-icons",
+      "slug": "surfshark",
+      "version": "16.41.0",
+      "color": "#1EBFBF",
+      "pathBytes": 686
+    },
+    "TIDAL": {
+      "source": "simple-icons",
+      "slug": "tidal",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 196
+    },
+    "Tailscale": {
+      "source": "simple-icons",
+      "slug": "tailscale",
+      "version": "16.41.0",
+      "color": "#242424",
+      "pathBytes": 517
+    },
+    "Telegram Premium": {
+      "source": "simple-icons",
+      "slug": "telegram",
+      "version": "16.41.0",
+      "color": "#26A5E4",
+      "pathBytes": 630
+    },
+    "Terraform Cloud": {
+      "source": "simple-icons",
+      "slug": "terraform",
+      "version": "16.41.0",
+      "color": "#844FBA",
+      "pathBytes": 140,
+      "guidelines": "https://www.hashicorp.com/brand"
+    },
+    "Tesla Connectivity": {
+      "source": "simple-icons",
+      "slug": "tesla",
+      "version": "16.41.0",
+      "color": "#CC0000",
+      "pathBytes": 432
+    },
+    "The Guardian": {
+      "source": "simple-icons",
+      "slug": "theguardian",
+      "version": "16.41.0",
+      "color": "#052962",
+      "pathBytes": 2846
+    },
+    "The Washington Post": {
+      "source": "simple-icons",
+      "slug": "thewashingtonpost",
+      "version": "16.41.0",
+      "color": "#231F20",
+      "pathBytes": 923
+    },
+    "TickTick": {
+      "source": "simple-icons",
+      "slug": "ticktick",
+      "version": "16.41.0",
+      "color": "#4772FA",
+      "pathBytes": 254
+    },
+    "Tinder": {
+      "source": "simple-icons",
+      "slug": "tinder",
+      "version": "16.41.0",
+      "color": "#FF6B6B",
+      "pathBytes": 448
+    },
+    "Todoist": {
+      "source": "simple-icons",
+      "slug": "todoist",
+      "version": "16.41.0",
+      "color": "#E44332",
+      "pathBytes": 753,
+      "legacyPreserved": true
+    },
+    "Toggl Track": {
+      "source": "simple-icons",
+      "slug": "toggltrack",
+      "version": "16.41.0",
+      "color": "#E57CD8",
+      "pathBytes": 184,
+      "guidelines": "https://toggl.com/track/media-toolkit"
+    },
+    "Trakt": {
+      "source": "simple-icons",
+      "slug": "trakt",
+      "version": "16.41.0",
+      "color": "#9F42C6",
+      "pathBytes": 692,
+      "guidelines": "https://trakt.tv/branding"
+    },
+    "Trello": {
+      "source": "simple-icons",
+      "slug": "trello",
+      "version": "16.41.0",
+      "color": "#0052CC",
+      "pathBytes": 359,
+      "guidelines": "https://atlassian.design/foundations/logos",
+      "legacyPreserved": true
+    },
+    "Turso": {
+      "source": "simple-icons",
+      "slug": "turso",
+      "version": "16.41.0",
+      "color": "#4FF8D2",
+      "pathBytes": 813
+    },
+    "Tuta": {
+      "source": "simple-icons",
+      "slug": "tuta",
+      "version": "16.41.0",
+      "color": "#850122",
+      "pathBytes": 559,
+      "guidelines": "https://tuta.com/press"
+    },
+    "Twitch": {
+      "source": "simple-icons",
+      "slug": "twitch",
+      "version": "16.41.0",
+      "color": "#9146FF",
+      "pathBytes": 182,
+      "guidelines": "https://brand.twitch.tv",
+      "legacyPreserved": true
+    },
+    "Typeform": {
+      "source": "simple-icons",
+      "slug": "typeform",
+      "version": "16.41.0",
+      "color": "#262627",
+      "pathBytes": 1659
+    },
+    "UFC Fight Pass": {
+      "source": "simple-icons",
+      "slug": "ufc",
+      "version": "16.41.0",
+      "color": "#D20A0A",
+      "pathBytes": 724
+    },
+    "Uber One": {
+      "source": "simple-icons",
+      "slug": "uber",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 825,
+      "guidelines": "https://assets.uber.com/d/k4nuxdZ8MC7E/user-guide#/user-guide/terms-of-use"
+    },
+    "Ubisoft+": {
+      "source": "simple-icons",
+      "slug": "ubisoft",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 911
+    },
+    "Udemy": {
+      "source": "simple-icons",
+      "slug": "udemy",
+      "version": "16.41.0",
+      "color": "#A435F0",
+      "pathBytes": 268,
+      "guidelines": "https://support.udemy.com/hc/en-us/articles/8926753692567-Trademark-Usage-Guidelines"
+    },
+    "Unsplash+": {
+      "source": "simple-icons",
+      "slug": "unsplash",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 59
+    },
+    "UpCloud": {
+      "source": "simple-icons",
+      "slug": "upcloud",
+      "version": "16.41.0",
+      "color": "#7B00FF",
+      "pathBytes": 411,
+      "guidelines": "https://upcloud.com/brand-assets/"
+    },
+    "Upstash": {
+      "source": "simple-icons",
+      "slug": "upstash",
+      "version": "16.41.0",
+      "color": "#00E9A3",
+      "pathBytes": 703
+    },
+    "VSCO": {
+      "source": "simple-icons",
+      "slug": "vsco",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 4146
+    },
+    "Vercel": {
+      "source": "simple-icons",
+      "slug": "vercel",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 22,
+      "guidelines": "https://vercel.com/geist/brands",
+      "legacyPreserved": true
+    },
+    "Verizon": {
+      "source": "simple-icons",
+      "slug": "verizon",
+      "version": "16.41.0",
+      "color": "#CD040B",
+      "pathBytes": 57
+    },
+    "Viaplay": {
+      "source": "simple-icons",
+      "slug": "viaplay",
+      "version": "16.41.0",
+      "color": "#FE365F",
+      "pathBytes": 221
+    },
+    "Vimeo": {
+      "source": "simple-icons",
+      "slug": "vimeo",
+      "version": "16.41.0",
+      "color": "#1AB7EA",
+      "pathBytes": 588,
+      "guidelines": "https://press.vimeo.com/brand-guidelines"
+    },
+    "Vodafone": {
+      "source": "simple-icons",
+      "slug": "vodafone",
+      "version": "16.41.0",
+      "color": "#E60000",
+      "pathBytes": 342
+    },
+    "WEBTOON": {
+      "source": "simple-icons",
+      "slug": "webtoon",
+      "version": "16.41.0",
+      "color": "#00D564",
+      "pathBytes": 2606
+    },
+    "WP Engine": {
+      "source": "simple-icons",
+      "slug": "wpengine",
+      "version": "16.41.0",
+      "color": "#0ECAD4",
+      "pathBytes": 429,
+      "guidelines": "https://wpengine.com/brand-assets"
+    },
+    "Warp": {
+      "source": "simple-icons",
+      "slug": "warp",
+      "version": "16.41.0",
+      "color": "#01A4FF",
+      "pathBytes": 200
+    },
+    "WeTransfer": {
+      "source": "simple-icons",
+      "slug": "wetransfer",
+      "version": "16.41.0",
+      "color": "#409FFF",
+      "pathBytes": 787
+    },
+    "Webex": {
+      "source": "simple-icons",
+      "slug": "webex",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 2030,
+      "guidelines": "https://resources.webex.com/webex/brand-exchange-collection",
+      "license": "custom"
+    },
+    "Webflow": {
+      "source": "simple-icons",
+      "slug": "webflow",
+      "version": "16.41.0",
+      "color": "#146EF5",
+      "pathBytes": 183,
+      "guidelines": "https://brand-at.webflow.io"
+    },
+    "Weights & Biases": {
+      "source": "simple-icons",
+      "slug": "weightsandbiases",
+      "version": "16.41.0",
+      "color": "#FFBE00",
+      "pathBytes": 678
+    },
+    "Windsurf": {
+      "source": "simple-icons",
+      "slug": "windsurf",
+      "version": "16.41.0",
+      "color": "#0B100F",
+      "pathBytes": 701,
+      "guidelines": "https://windsurf.com/brand"
+    },
+    "Wix": {
+      "source": "simple-icons",
+      "slug": "wix",
+      "version": "16.41.0",
+      "color": "#0C6EFC",
+      "pathBytes": 686,
+      "guidelines": "https://www.wix.com/about/design-assets"
+    },
+    "WooCommerce": {
+      "source": "simple-icons",
+      "slug": "woocommerce",
+      "version": "16.41.0",
+      "color": "#96588A",
+      "pathBytes": 3459,
+      "guidelines": "https://woocommerce.com/trademark-guidelines"
+    },
+    "WordPress.com": {
+      "source": "simple-icons",
+      "slug": "wordpress",
+      "version": "16.41.0",
+      "color": "#21759B",
+      "pathBytes": 946,
+      "guidelines": "https://wordpressfoundation.org/trademark-policy"
+    },
+    "X Premium": {
+      "source": "simple-icons",
+      "slug": "x",
+      "version": "16.41.0",
+      "color": "#000000",
+      "pathBytes": 194,
+      "guidelines": "https://about.x.com/en/who-we-are/brand-toolkit"
+    },
+    "Xero": {
+      "source": "simple-icons",
+      "slug": "xero",
+      "version": "16.41.0",
+      "color": "#13B5EA",
+      "pathBytes": 1690
+    },
+    "YouTube Music": {
+      "source": "simple-icons",
+      "slug": "youtubemusic",
+      "version": "16.41.0",
+      "color": "#FF0000",
+      "pathBytes": 332
+    },
+    "YouTube Premium": {
+      "source": "simple-icons",
+      "slug": "youtube",
+      "version": "16.41.0",
+      "color": "#FF0000",
+      "pathBytes": 348,
+      "guidelines": "https://www.youtube.com/howyoutubeworks/resources/brand-resources/#logos-icons-and-colors",
+      "legacyPreserved": true
+    },
+    "YouTube TV": {
+      "source": "simple-icons",
+      "slug": "youtubetv",
+      "version": "16.41.0",
+      "color": "#FF0000",
+      "pathBytes": 2835
+    },
+    "Zalando Plus": {
+      "source": "simple-icons",
+      "slug": "zalando",
+      "version": "16.41.0",
+      "color": "#FF6900",
+      "pathBytes": 356
+    },
+    "Zapier": {
+      "source": "simple-icons",
+      "slug": "zapier",
+      "version": "16.41.0",
+      "color": "#FF4F00",
+      "pathBytes": 2722,
+      "guidelines": "https://www.figma.com/file/NQFxTCE5pGR3dHZt0DkOyy/Zapier-Brand-Guidelines-%5BExternal%5D?type=design&node-id=101-9701&mode=design"
+    },
+    "Zendesk": {
+      "source": "simple-icons",
+      "slug": "zendesk",
+      "version": "16.41.0",
+      "color": "#03363D",
+      "pathBytes": 213,
+      "guidelines": "https://brandland.zendesk.com"
+    },
+    "Zoho Workplace": {
+      "source": "simple-icons",
+      "slug": "zoho",
+      "version": "16.41.0",
+      "color": "#E42527",
+      "pathBytes": 2528
+    },
+    "Zoom": {
+      "source": "simple-icons",
+      "slug": "zoom",
+      "version": "16.41.0",
+      "color": "#0B5CFF",
+      "pathBytes": 729,
+      "guidelines": "https://brand.zoom.us/usage-legal/",
+      "legacyPreserved": true
+    },
+    "Zulip Cloud": {
+      "source": "simple-icons",
+      "slug": "zulip",
+      "version": "16.41.0",
+      "color": "#6492FE",
+      "pathBytes": 454
+    },
+    "edX": {
+      "source": "simple-icons",
+      "slug": "edx",
+      "version": "16.41.0",
+      "color": "#02262B",
+      "pathBytes": 2025
+    },
+    "iCloud": {
+      "source": "simple-icons",
+      "slug": "icloud",
+      "version": "16.41.0",
+      "color": "#3693F3",
+      "pathBytes": 281
+    },
+    "iFood": {
+      "source": "simple-icons",
+      "slug": "ifood",
+      "version": "16.41.0",
+      "color": "#EA1D2C",
+      "pathBytes": 481
+    },
+    "iLovePDF": {
+      "source": "simple-icons",
+      "slug": "ilovepdf",
+      "version": "16.41.0",
+      "color": "#E5322D",
+      "pathBytes": 281
+    },
+    "n8n Cloud": {
+      "source": "simple-icons",
+      "slug": "n8n",
+      "version": "16.41.0",
+      "color": "#FF91AC",
+      "pathBytes": 566,
+      "guidelines": "https://guidelines.n8n.design"
+    }
+  },
+  "missing": [
+    {
+      "name": "ABC",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "AMC+",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "ARTE",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "AS",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "AWS",
+      "reason": "trademark-removed-from-simple-icons"
+    },
+    {
+      "name": "AXA",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Acontra+",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Adamo",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Adeslas",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Adobe",
+      "reason": "trademark-removed-from-simple-icons"
+    },
+    {
+      "name": "Adobe Stock",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Airalo",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Alan",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Allianz",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "AltaFit",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Alura",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Amazon Kids+",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Amazon Music",
+      "reason": "trademark-removed-from-simple-icons"
+    },
+    {
+      "name": "Amazon Prime",
+      "reason": "trademark-removed-from-simple-icons"
+    },
+    {
+      "name": "Ancestry",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Anfix",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "AnimeBox",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Anytime Fitness",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Apple Fitness+",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Apple News+",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "AppleCare+",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Ara",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Arsys",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Artlist",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Asisa",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Atresplayer",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Avatel",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Avid Pro Tools",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Azure",
+      "reason": "trademark-removed-from-simple-icons"
+    },
+    {
+      "name": "Babbel",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Balance",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Barkibu",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Basic-Fit",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "BetterHelp",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "BiciMAD",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Bicing",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Billin",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Blinkist",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Bloomberg",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Board Game Arena",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Bolt Plus",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Boosteroid",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Bouygues Telecom",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "BritBox",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Bumble",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Busuu",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "CTXT",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Calm",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Cambly",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Canal+",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Canva",
+      "reason": "trademark-removed-from-simple-icons"
+    },
+    {
+      "name": "CapCut",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Caser",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "ChatGPT",
+      "reason": "trademark-removed-from-simple-icons"
+    },
+    {
+      "name": "Cinco Días",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Cinesa Unlimited Card",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Claro",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Claro video",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Clarín",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "ClassPass",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Clip Studio Paint",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Clubs DiR",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Clue",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Codely",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Costco",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Criterion Channel",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Curiosity Stream",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Código Facilito",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "DIGI",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "DKV",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Day One",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Declarando",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Descript",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Dinahosting",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Discovery+",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Disney+",
+      "reason": "trademark-removed-from-simple-icons"
+    },
+    {
+      "name": "Domestika",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Dreamfit",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Dropout",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "EA Play",
+      "reason": "trademark-removed-from-simple-icons"
+    },
+    {
+      "name": "EDteam",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "EE",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "ESPN+",
+      "reason": "trademark-removed-from-simple-icons"
+    },
+    {
+      "name": "El Confidencial",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "El Corte Inglés Plus",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "El Economista",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "El Español",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "El Mercurio",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "El Mundo",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "El Orden Mundial",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "El País",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "El Periódico",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "El Salto",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "El Tiempo",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "El Universal",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Embou",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Endel",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Entel",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Epidemic Sound",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Eurosport",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Euskaltel",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Expansión",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "FACUA",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Factorial",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Fender Play",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Filmin",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Final Fantasy XIV",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Financial Times",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Finetwork",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Fitness Park",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Flaticon",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Flightradar24",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "FlixOlé",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Flo",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Folha de S.Paulo",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Forus",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Free",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Freeletics",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "GO fit",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Generali",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Genially",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Globoplay",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Glovo Prime",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Google Fi",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Google Workspace",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Grindr",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Guuk",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "HIDIVE",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Hinge",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Hits Mobile",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Holafly",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Holded",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Holmes Place",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Hulu",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Il Sole 24 Ore",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Iliad",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Jazztel",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Jot Down",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Joyn",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "KPN",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Kindle Unlimited",
+      "reason": "trademark-removed-from-simple-icons"
+    },
+    {
+      "name": "Kiosko y Más",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Kobo Plus",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "La Nación",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "La Razón",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "La Repubblica",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "La Vanguardia",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "LaLiga+",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Le Figaro",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Le Monde",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Lebara",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Libro.fm",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Life360",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Lightroom",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Lime",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Lingokids",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "LinkedIn Learning",
+      "reason": "trademark-removed-from-simple-icons"
+    },
+    {
+      "name": "LinkedIn Premium",
+      "reason": "trademark-removed-from-simple-icons"
+    },
+    {
+      "name": "Lobster",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Lose It!",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Lowi",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Lyca Mobile",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Línea Directa",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "M6+",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "MANGA Plus",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "MAPFRE",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "MEO",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "MLB.TV",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Maldita.es",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Marca",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Marvel Unlimited",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "MasterClass",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Match",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "McFIT",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Mediapart",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Mediaset Infinity",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Meetic",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Meli+",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Meta Verified",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Metricool",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Metropolitan",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Microsoft 365",
+      "reason": "trademark-removed-from-simple-icons"
+    },
+    {
+      "name": "Midjourney",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Mint Mobile",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Moises",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Molotov",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "MotoGP VideoPass",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Movistar Plus+",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Mundo Deportivo",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Mutua Madrileña",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "MyFitnessPal",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "MyHeritage",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "MásMóvil",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "NFL Game Pass",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "NOS",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Nextory",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Nintendo Switch Online",
+      "reason": "trademark-removed-from-simple-icons"
+    },
+    {
+      "name": "Nominalia",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Noom",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "NordPass",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "O Globo",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "OCU",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Ocaso",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Occident",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "OpenWebinars",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Oura",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Parlem",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Peacock",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "PedidosYa Plus",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Pepephone",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Personal",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Photoroom",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Pipedrive",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Podimo",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Preply",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "PressReader",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Prime Video",
+      "reason": "trademark-removed-from-simple-icons"
+    },
+    {
+      "name": "Proximus",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Público",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Qobuz",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "R",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "RACC",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "RACE",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "ROUVY",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "RTVE Play+",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Raindrop.io",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Raiola Networks",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Rappi Pro",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Readly",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Readwise",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Reale Seguros",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Renfe",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Rocket.Chat",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Rosetta Stone",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Runway",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "SFR",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Saily",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Salesforce",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Sanitas",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Santalucía",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Scribd",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Securitas Direct",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Shadow PC",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Shapr3D",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Shudder",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Signaturit",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Simyo",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "SiriusXM",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "SiteGround",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "SkyShowtime",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Slack",
+      "reason": "trademark-removed-from-simple-icons"
+    },
+    {
+      "name": "Sleep Cycle",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Smart Fit",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Smartick",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Soundtrap",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Splitwise Pro",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Sport",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Starlink",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Storytel",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Strong",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Suop",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "SuperGrok",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Swapfiets",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Swisscom",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Synergym",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "T-Mobile",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "TIM",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "TaxDown",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Telcel",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Telecable",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Telekom",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Tennis TV",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "The Athletic",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "The Economist",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "The New York Times",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "The Wall Street Journal",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Three",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Tigo",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Tivify",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "TrainingPeaks",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "TryHackMe",
+      "reason": "no-compatible-single-path-source"
+    },
+    {
+      "name": "Tuio",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Ultimate Guitar",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Urban Sports Club",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Verti",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "ViX",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Viki",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "VivaGym",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Vivo",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "WHOOP",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "WOW",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Waking Up",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Webempresa",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Wellhub",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Wetaca",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Wikiloc",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Wired",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Wolt+",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Wondery+",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "World of Warcraft",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Xbox Game Pass",
+      "reason": "trademark-removed-from-simple-icons"
+    },
+    {
+      "name": "YNAB",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Yazio",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Yoigo",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Yousician",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Zurich",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "Zwift",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "eDreams Prime",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "elDiario.es",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "iVoox",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "infoLibre",
+      "reason": "not-in-simple-icons-v16.41.0"
+    },
+    {
+      "name": "pCloud",
+      "reason": "not-in-simple-icons-v16.41.0"
+    }
+  ]
+}

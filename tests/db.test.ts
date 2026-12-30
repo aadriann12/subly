@@ -263,3 +263,314 @@ test("restore preserves attachments, rolls back failures and serializes uploads 
     await Promise.all([q.end(), other.end()]);
   }
 });
+
+test("sql/006.sql upgrade, idempotency, safe rollback and sql/007.sql standalone lifecycle", async () => {
+  const host = process.env.SC_TEST_SOCKET;
+  if (
+    !host?.startsWith("/") &&
+    !(
+      host === "127.0.0.1" &&
+      process.env.SC_LOCAL_DB === "1" &&
+      process.env.PGPORT === "55489"
+    )
+  )
+    throw Error("Use an isolated PostgreSQL test socket");
+  const { readFileSync } = await import("node:fs");
+  const { resolve } = await import("node:path");
+  const root = resolve(import.meta.dirname, "..");
+  const readSql = (rel: string) => readFileSync(resolve(root, rel), "utf8");
+  const tempDb = "subly_cat_qa";
+  const port = Number(process.env.PGPORT || 5489);
+  const admin = new Client({ host, port, database: "postgres" });
+  await admin.connect();
+  let cat: Client | null = null;
+  try {
+    await admin.query(`drop database if exists ${tempDb}`);
+    await admin.query(`create database ${tempDb}`);
+    cat = new Client({ host, port, database: tempDb });
+    await cat.connect();
+    await cat.query(
+      readSql("tests/bootstrap.sql").replace(
+        /^create role authenticated;\s*/m,
+        "",
+      ),
+    );
+    await cat.query(readSql("sql/001.sql"));
+    await cat.query(readSql("sql/002.sql"));
+    await cat.query(readSql("sql/004.sql"));
+
+    const baselineCount = Number(
+      (await cat.query("select count(*) c from sc.providers")).rows[0].c,
+    );
+    await cat.query(
+      "update sc.providers set domain='custom-netflix.example' where name='Netflix'",
+    );
+    await cat.query(
+      "insert into sc.providers(name,domain,category) values('MiServicioLocal','miserviciolocal.es','Otros')",
+    );
+
+    const sql006 = readSql("sql/006.sql");
+    await cat.query(sql006);
+    const afterFirst = Number(
+      (await cat.query("select count(*) c from sc.providers")).rows[0].c,
+    );
+    const seededFirst = Number(
+      (
+        await cat.query(
+          "select count(*) c from sc.catalog_seed where batch='006'",
+        )
+      ).rows[0].c,
+    );
+    expect(afterFirst).toBeGreaterThan(baselineCount + 1);
+    expect(seededFirst).toBe(afterFirst - baselineCount - 1);
+    expect(
+      (
+        await cat.query(
+          "select domain from sc.providers where name='Netflix'",
+        )
+      ).rows[0].domain,
+    ).toBe("custom-netflix.example");
+    expect(
+      (
+        await cat.query(
+          "select name from sc.providers where name='MiServicioLocal'",
+        )
+      ).rowCount,
+    ).toBe(1);
+
+    const picks = (
+      await cat.query(
+        "select name, domain, category from sc.catalog_seed where batch='006' order by name collate \"C\" limit 3",
+      )
+    ).rows as { name: string; domain: string; category: string }[];
+    expect(picks).toHaveLength(3);
+    const [deletedSeed, editedSeed, referencedSeed] = picks;
+
+    await cat.query("delete from sc.providers where name=$1", [
+      deletedSeed.name,
+    ]);
+    await cat.query(
+      "update sc.providers set domain='admin-edited.example' where name=$1",
+      [editedSeed.name],
+    );
+    const uid = crypto.randomUUID();
+    const subId = crypto.randomUUID();
+    await cat.query(
+      `insert into auth.users(id,raw_app_meta_data,email) values($1,'{"provider":"google"}','test.invalid')`,
+      [uid],
+    );
+    await cat.query(
+      "insert into sc.subscriptions(uid,id,data) values($1,$2,$3::jsonb)",
+      [
+        uid,
+        subId,
+        JSON.stringify({
+          id: subId,
+          name: "My Sub",
+          provider: referencedSeed.name,
+          price: "10",
+        }),
+      ],
+    );
+
+    // Second run must be idempotent: never resurrect deleted seeded rows or overwrite edits.
+    await cat.query(sql006);
+    expect(
+      (
+        await cat.query(
+          "select name from sc.providers where name=$1",
+          [deletedSeed.name],
+        )
+      ).rowCount,
+    ).toBe(0);
+    expect(
+      (
+        await cat.query("select domain from sc.providers where name=$1", [
+          editedSeed.name,
+        ])
+      ).rows[0].domain,
+    ).toBe("admin-edited.example");
+    expect(
+      (
+        await cat.query(
+          "select domain from sc.providers where name='Netflix'",
+        )
+      ).rows[0].domain,
+    ).toBe("custom-netflix.example");
+    expect(
+      Number(
+        (
+          await cat.query(
+            "select count(*) c from sc.catalog_seed where batch='006'",
+          )
+        ).rows[0].c,
+      ),
+    ).toBe(seededFirst);
+
+    // Safe rollback preserves baseline 002.sql rows, custom rows, admin edits, and referenced rows.
+    await cat.query(readSql("sql/006_rollback.sql"));
+    expect(
+      (
+        await cat.query("select name from sc.providers where name=$1", [
+          referencedSeed.name,
+        ])
+      ).rowCount,
+    ).toBe(1);
+    expect(
+      (
+        await cat.query("select domain from sc.providers where name=$1", [
+          editedSeed.name,
+        ])
+      ).rows[0].domain,
+    ).toBe("admin-edited.example");
+    expect(
+      (
+        await cat.query("select domain from sc.providers where name='Netflix'")
+      ).rows[0].domain,
+    ).toBe("custom-netflix.example");
+    expect(
+      (
+        await cat.query(
+          "select name from sc.providers where name='MiServicioLocal'",
+        )
+      ).rowCount,
+    ).toBe(1);
+    const remainingProviders = Number(
+      (await cat.query("select count(*) c from sc.providers")).rows[0].c,
+    );
+    const remainingSeed = Number(
+      (
+        await cat.query(
+          "select count(*) c from sc.catalog_seed where batch='006'",
+        )
+      ).rows[0].c,
+    );
+    expect(remainingProviders).toBe(baselineCount + 3);
+    expect(remainingSeed).toBe(3);
+
+    // Verify sql/007.sql runs cleanly without 005.sql (no subly_runtime / no anon) and rolls back safely.
+    const sql007 = readSql("sql/007.sql");
+    const sql007Rollback = readSql("sql/007_rollback.sql");
+    await cat.query(sql007);
+    await cat.query(sql007);
+    await cat.query(sql007Rollback);
+    expect(
+      (
+        await cat.query(
+          "select to_regclass('sc.shared_subscription_links') as reg",
+        )
+      ).rows[0].reg,
+    ).toBeNull();
+    await cat.query(sql007);
+    const gid = crypto.randomUUID();
+    const shareId = crypto.randomUUID();
+    await cat.query("insert into sc.groups(id,uid,name) values($1,$2,'G')", [
+      gid,
+      uid,
+    ]);
+    await cat.query(
+      "insert into sc.shared_subscriptions(id,gid,name,amount,currency,shares) values($1,$2,'S',100,'EUR',$3::jsonb)",
+      [shareId, gid, JSON.stringify({ [uid]: 100 })],
+    );
+    await cat.query(
+      "insert into sc.shared_subscription_links(uid,share,gid,sub) values($1,$2,$3,$4)",
+      [uid, shareId, gid, subId],
+    );
+    await expect(cat.query(sql007Rollback)).rejects.toMatchObject({
+      code: "23503",
+    });
+    await cat.query("rollback");
+    expect(
+      Number(
+        (await cat.query("select count(*) c from sc.shared_subscription_links"))
+          .rows[0].c,
+      ),
+    ).toBe(1);
+  } finally {
+    if (cat) await cat.end();
+    await admin.query(`drop database if exists ${tempDb}`);
+    await admin.end();
+  }
+});
+
+test("two simultaneous connections racing to accept the same invitation token", async () => {
+  const host = process.env.SC_TEST_SOCKET;
+  if (
+    !host?.startsWith("/") &&
+    !(
+      host === "127.0.0.1" &&
+      process.env.SC_LOCAL_DB === "1" &&
+      process.env.PGPORT === "55489"
+    )
+  )
+    throw Error("Use an isolated PostgreSQL test socket");
+  async function connect() {
+    const c = new Client({
+      host,
+      port: Number(process.env.PGPORT || 5489),
+      database: "postgres",
+    });
+    await c.connect();
+    return Object.assign(c, { release: () => {} });
+  }
+  const c1 = await connect();
+  const c2 = await connect();
+  const owner = crypto.randomUUID();
+  const u1 = crypto.randomUUID();
+  const u2 = crypto.randomUUID();
+  let gid = "";
+  try {
+    await c1.query("begin;set local search_path=sc,public");
+    for (const uid of [owner, u1, u2]) {
+      await c1.query(
+        `insert into auth.users(id,raw_app_meta_data,email) values($1,'{"provider":"google"}','test.invalid')`,
+        [uid],
+      );
+    }
+    await group(c1, owner, { op: "create", name: "Race Group" });
+    gid = (await c1.query("select id from groups where uid=$1", [owner]))
+      .rows[0].id;
+    const token = await group(c1, owner, { op: "invite", gid });
+    expect(token).toMatch(/^[a-f0-9]{64}$/);
+    await c1.query("commit");
+
+    async function attempt(c: typeof c1, uid: string) {
+      await c.query(
+        "begin;set local search_path=sc,public;set local lock_timeout='3s'",
+      );
+      try {
+        await group(c, uid, { op: "accept", token });
+        await c.query("commit");
+        return "accepted";
+      } catch (e) {
+        await c.query("rollback");
+        throw e;
+      }
+    }
+
+    const results = await Promise.allSettled([
+      attempt(c1, u1),
+      attempt(c2, u2),
+    ]);
+    const fulfilled = results.filter((r) => r.status === "fulfilled");
+    const rejected = results.filter(
+      (r): r is PromiseRejectedResult => r.status === "rejected",
+    );
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected).toHaveLength(1);
+    expect(String(rejected[0].reason)).toContain("409");
+
+    const members = (
+      await c1.query("select uid from sc.group_members where gid=$1", [gid])
+    ).rows.map((r) => String(r.uid));
+    expect(members).toHaveLength(2);
+    expect(members).toContain(owner);
+    expect(members.filter((m) => m === u1 || m === u2)).toHaveLength(1);
+  } finally {
+    await Promise.allSettled([c1.query("rollback"), c2.query("rollback")]);
+    await c1.query("delete from auth.users where id = any($1::uuid[])", [
+      [owner, u1, u2],
+    ]);
+    await Promise.all([c1.end(), c2.end()]);
+  }
+});

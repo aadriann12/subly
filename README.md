@@ -82,8 +82,8 @@ Crea .env.local para Next a partir de .env.example solo en tu entorno. Configura
 
 ## Supabase y Google
 
-1. Utiliza el proyecto de pruebas autorizado de Subly. Estas instrucciones de inicialización solo sirven para una instancia vacía. Conserva una copia antes de aplicar cambios. Ejecuta con SQL Editor o psql, en orden, [001](sql/001.sql), [002](sql/002.sql), [003](sql/003.sql) y [004](sql/004.sql). Se requiere un proyecto limpio con auth.users, auth.uid, rol authenticated y Storage. 001 crea sc. 002 carga el catálogo. 003 crea el bucket privado receipts. 004 añade limpieza de objetos, índices y perfil automático. No ejecutar los scripts de tests en Supabase.
-2. Revisa y aplica manualmente [005](sql/005.sql) tras una copia y prueba aislada según la [guía de activación](docs/symfony.md). Mantén sc fuera de los esquemas expuestos. Verifica los privilegios de la conexión del servidor y los privilegios efectivos de authenticated, anon y del propietario de las tablas. La conexión de tareas y gestión necesita acceso a sc para el trabajo privilegiado y capacidad de asumir authenticated en transacción. No uses la cuenta maestra como solución permanente. Validar estos permisos en staging es obligatorio.
+1. Utiliza el proyecto de pruebas autorizado de Subly. Estas instrucciones de inicialización solo sirven para una instancia vacía. Conserva una copia antes de aplicar cambios. Ejecuta con SQL Editor o psql, en orden, [001](sql/001.sql), [002](sql/002.sql), [003](sql/003.sql) y [004](sql/004.sql). Se requiere un proyecto limpio con auth.users, auth.uid, rol authenticated y Storage. 001 crea sc. 002 carga el catálogo inicial. 003 crea el bucket privado receipts. 004 añade limpieza de objetos, índices y perfil automático. No ejecutar los scripts de tests en Supabase.
+2. Revisa y aplica manualmente [005](sql/005.sql), [006](sql/006.sql) (catálogo ampliado de 630 servicios en `sc.catalog_seed`; reversión segura en [006_rollback](sql/006_rollback.sql)) y [007](sql/007.sql) (vínculo opcional privado grupo-suscripción en `sc.shared_subscription_links`; reversión en [007_rollback](sql/007_rollback.sql)) tras una copia de seguridad y prueba aislada según la [guía de activación](docs/symfony.md). Nunca sobrescribas migraciones ya aplicadas (`001`–`005`) y valida el resultado con `docs/check-supabase.sql`. Mantén sc fuera de los esquemas expuestos. Verifica los privilegios de la conexión del servidor y los privilegios efectivos de authenticated, anon y del propietario de las tablas. La conexión de tareas y gestión necesita acceso a sc para el trabajo privilegiado y capacidad de asumir authenticated en transacción. No uses la cuenta maestra como solución permanente. Validar estos permisos en staging es obligatorio.
 3. En Google Cloud crea un cliente OAuth de tipo web. Usa el callback que muestra Supabase para el proveedor Google, normalmente https://PROJECT_REF.supabase.co/auth/v1/callback. Configura únicamente identidad, correo y perfil. Configura identificador y secreto en Supabase Auth. Deshabilita correo con contraseña, acceso anónimo y demás proveedores.
 4. En Supabase configura Site URL con el origen y autoriza exactamente APP_URL/auth/callback por entorno. Google vuelve primero a Supabase. Supabase vuelve a la ruta de Next que intercambia el código PKCE por la sesión. Evita comodines amplios. Sigue la [guía de Google de Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google).
 5. Inicia sesión con dos cuentas de prueba autorizadas. Comprueba perfil inicial, foto, cookies, cierre, permisos negativos, exportación y borrado. Las pruebas locales no validan estos pasos.
@@ -109,12 +109,15 @@ vercel.json programa GET /api/cron diariamente a las 09:00 UTC. El servidor vali
 ## QA reproducible
 
 ```sh
+npm run catalog:check
 npm run lint
 npm run types
 npm test
 npm run build
 npm run e2e
 ```
+
+Para regenerar el catálogo, los iconos locales, los manifiestos (`data/catalog-manifest.json`, `data/icons-manifest.json`) y `sql/006.sql`, ejecuta `npm run catalog:sync` y comprueba después con `npm run catalog:check`.
 
 Playwright usa Chrome instalado, canal chrome, o CHROMIUM_PATH para un ejecutable compatible, e inicia el servidor de producción en 127.0.0.1:3198. Ejecutar sin credenciales reales y sin otro proceso que modifique .next. Las capturas son locales en test-results. La prueba de desconexión requiere el build de producción.
 
@@ -158,4 +161,4 @@ La base de cálculo usa 20 para Vercel Pro, 25 para Supabase Pro y 20 para Resen
 
 ## Fuentes de recursos
 
-Geist y Lucide se incluyen mediante npm. Los trazados de marcas proceden de Simple Icons, con alternativa por iniciales. La inclusión de una marca no implica patrocinio ni permiso comercial automático. Revisar los derechos y directrices de cada titular. El catálogo no contiene precios de mercado. Los tipos automáticos se consultan en los ficheros XML de referencia del Banco Central Europeo.
+Geist y Lucide se incluyen mediante npm. Los trazados de marcas proceden de `simple-icons@16.41.0` (`CC0-1.0` donde corresponde), con alternativa por iniciales y trazabilidad en `data/icons-manifest.json` y `data/catalog-manifest.json`. La inclusión de una marca no implica patrocinio, afiliación ni permiso comercial automático. Revisar los derechos y directrices de cada titular. El catálogo no contiene precios de mercado. Los tipos automáticos se consultan en los ficheros XML de referencia del Banco Central Europeo.
