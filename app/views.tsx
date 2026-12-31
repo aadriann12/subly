@@ -260,7 +260,7 @@ export function Dashboard({
             ].map((name) => (
               <Logo name={name} key={name} />
             ))}
-            <img src="/mark.svg" alt="" />
+            <img src="/mascot/01-saludo.png" alt="" />
           </div>
         </section>
       )}

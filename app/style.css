@@ -1042,3 +1042,17 @@ pre {
     overflow-wrap: anywhere;
   }
 }
+
+.calculator-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.calculator-title img {
+  width: clamp(40px, 6vw, 58px);
+  height: auto;
+}
+.empty > img {
+  display: block;
+  margin: 0 auto 10px;
+}

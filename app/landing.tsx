@@ -155,7 +155,10 @@ export default function Landing({ failed }: { failed: boolean }) {
             </aside>
             <div className="calc">
               <div className="line">
-                <h2>{t("Calculadora de gastos|Spending calculator")}</h2>
+                <h2 className="calculator-title">
+                  <img src="/mascot/05-calculadora.png" width="58" height="58" alt="" />
+                  {t("Calculadora de gastos|Spending calculator")}
+                </h2>
                 <a href={preview} className="btn primary">
                   {t("Abrir panel|Open dashboard")} <ArrowRight />
                 </a>

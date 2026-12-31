@@ -166,9 +166,9 @@
     0 16px 32px #1646330d;
   position: absolute;
 }
-.app .orbit img {
-  width: 80px;
-  border-radius: 28%;
+.app .orbit > img {
+  width: 126px;
+  box-shadow: none;
 }
 .app .orbit .logo {
   width: 55px;
@@ -984,5 +984,17 @@
   .app .catalog .custom {
     order: -1;
     width: 100%;
+  }
+}
+
+@media (max-width: 730px) {
+  .app .welcome-hero small::after {
+    content: "";
+    display: inline-block;
+    vertical-align: middle;
+    width: 52px;
+    height: 52px;
+    margin-left: 8px;
+    background: url("/mascot/01-saludo.png") center / contain no-repeat;
   }
 }
