@@ -1,4 +1,4 @@
-const cache = "sc-static-1";
+const cache = "sc-static-2";
 const files = ["/offline.html", "/mark.svg", "/192.png", "/512.png"];
 self.addEventListener("install", (e) =>
   e.waitUntil(caches.open(cache).then((c) => c.addAll(files))),

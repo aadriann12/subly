@@ -178,7 +178,7 @@ test("PWA, privacy headers, language and offline", async ({
     await page.evaluate(() => navigator.serviceWorker.controller !== null),
   ).toBe(true);
   const keys = await page.evaluate(async () => {
-    const cache = await caches.open("sc-static-1");
+    const cache = await caches.open("sc-static-2");
     return (await cache.keys()).map((x) => new URL(x.url).pathname);
   });
   expect(keys.sort()).toEqual([
