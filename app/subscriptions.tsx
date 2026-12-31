@@ -423,6 +423,7 @@ export function List({ c }: { c: Context }) {
           )}
           {!rows.length && (
             <div className="empty">
+              <img src="/mascot/12-buscar.png" alt="" width="90" height="90" />
               <p>
                 {t("No hay servicios en esta vista.|No services in this view.")}
               </p>
